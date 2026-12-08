@@ -298,7 +298,7 @@ canvas.pad{width:100%;aspect-ratio:1;background:#fff;border-radius:16px;border:2
 <div id="errBox" style="display:none;margin:16px;padding:14px;border-radius:12px;background:#fde2dd;color:#5a1a10;font:14px/1.4 sans-serif"></div>
 <script>window.addEventListener("unhandledrejection",function(e){var b=document.getElementById("errBox");if(b&&e.reason&&e.reason!=="lock"&&e.reason!==0){b.style.display="block";b.textContent="Something went wrong. Please send Shimon a screenshot of this: "+(e.reason.message||e.reason);}});window.onerror=function(m,s,l,c){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Something went wrong. Please send Shimon a screenshot of this: "+m+" (line "+l+")";}};</script>
 <script>
-{
+(function(){
 /* ===== Paste the Firebase Realtime Database URL here, e.g. https://mots-a-deux-default-rtdb.europe-west1.firebasedatabase.app ===== */
 const DB="https://mots-a-deux-default-rtdb.europe-west1.firebasedatabase.app";
 /* ===== Firebase login (one shared account). API key and email are fine to be public; the password is never stored in this file. ===== */
@@ -447,7 +447,7 @@ function render(){if(who==="her")renderHer();if(who==="him")renderHim()}
 setInterval(()=>{if(who&&!document.hidden&&!curRound)refresh()},20000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&who&&!curRound)refresh()});
 show();
-}
+})();
 </script>
 </body>
 </html>
