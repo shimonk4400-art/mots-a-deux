@@ -226,7 +226,7 @@ canvas.pad{width:100%;aspect-ratio:1;background:#fff;border-radius:16px;border:2
     <p class="mute" id="trMsg"></p>
     <div id="trOut" class="reveal hide">
       <div class="field" style="margin-top:0"><label for="frTxt">In French</label><textarea id="frTxt" rows="2"></textarea></div>
-      <div class="field"><label for="sayLike">How to say it</label><textarea id="sayLike" rows="2" placeholder="voo muh REND oo-ruh"></textarea></div>
+      <div class="field"><label for="sayLike">How to say it</label><textarea id="sayLike" rows="2" placeholder="Empty for now: use the Claude button below"></textarea></div>
       <div class="row"><button id="lis">▶ Listen</button><button id="lisS">▶ Slowly</button><button class="ghost" id="cpPrompt">Copy a prompt for Claude</button></div>
       <p class="mute" id="phonMsg"></p>
       <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
@@ -335,7 +335,7 @@ function renderHim(){queue=Object.entries(DATA.rounds).filter(([id])=>!DATA.play
  const played=Object.entries(DATA.rounds).filter(([id])=>DATA.plays[id]).sort((a,b)=>DATA.plays[b[0]].t-DATA.plays[a[0]].t);
  $("wordList").innerHTML=played.length?played.map(([id,r])=>`<li><div><b>${esc(r.w)}</b><br><span class="mute">${esc(r.m)}</span></div><button data-sp="${esc(r.w)}" aria-label="Listen">▶</button></li>`).join(""):`<li class="mute">Words show up here after you play them.</li>`;
  const rank={keep:1,undefined:0,done:2};const fb=Object.entries(DATA.feedback).sort((a,b)=>(rank[a[1].s]-rank[b[1].s])||b[1].at-a[1].at);$("fbCard").classList.toggle("hide",!fb.length);
- $("fbList").innerHTML=fb.map(([id,f])=>`<div class="fbq ${f.s||""}"><p>${esc(f.t)}</p><div class="row"><button data-fb="${esc(id)}" data-s="done" aria-pressed="${f.s==="done"}">✓ Done</button><button data-fb="${esc(id)}" data-s="keep" aria-pressed="${f.s==="keep"}">♥ Keep</button></div></div>`).join("")}
+ $("fbList").innerHTML=fb.map(([id,f])=>`<div class="fbq ${f.s||""}"><p>${esc(f.t)}</p><p class="mute" style="margin:-4px 0 8px">${f.at>1e12?new Date(f.at).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}):""}</p><div class="row"><button data-fb="${esc(id)}" data-s="done" aria-pressed="${f.s==="done"}">✓ Done</button><button data-fb="${esc(id)}" data-s="keep" aria-pressed="${f.s==="keep"}">♥ Keep</button></div></div>`).join("")}
 $("fbList").onclick=async e=>{const b=e.target.closest("[data-fb]");if(!b)return;const id=b.dataset.fb,f=DATA.feedback[id];if(!f)return;const s=f.s===b.dataset.s?null:b.dataset.s;
  try{await put("feedback/"+id+"/s",s);if(s)f.s=s;else delete f.s;renderHim()}catch(err){}};
 $("wordList").onclick=e=>{const b=e.target.closest("[data-sp]");if(b)speak(b.dataset.sp)};
@@ -362,7 +362,8 @@ $("trBtn").onclick=async()=>{const t=$("en").value.trim();if(!t)return;$("trBtn"
  try{
   if(!sample)await Promise.race([sP,new Promise(r=>setTimeout(r,1500))]);
   if(sample){const r=await sample.json(PROMPT(t)+`\nReply as JSON only: {"fr": "...", "say": "..."}`);if(!r||!r.fr)throw 0;$("frTxt").value=r.fr;$("sayLike").value=r.say||"";$("phonMsg").textContent=""}
-  else{const r=await fetch("https://api.mymemory.translated.net/get?langpair=en|fr&q="+encodeURIComponent(t));const j=await r.json();const fr=j&&j.responseData&&j.responseData.translatedText;if(!fr)throw 0;$("frTxt").value=fr;$("sayLike").value="";$("phonMsg").textContent="For the easy pronunciation, tap 'Copy a prompt for Claude', paste it in the Claude app, and paste the answer here. Or just use Listen."}
+  else{let fr="";try{const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=fr&dt=t&q="+encodeURIComponent(t));const j=await r.json();fr=(j[0]||[]).map(x=>x[0]).join("")}catch(e){}
+   if(!fr){const r=await fetch("https://api.mymemory.translated.net/get?langpair=en|fr&q="+encodeURIComponent(t));const j=await r.json();fr=j&&j.responseData&&j.responseData.translatedText}if(!fr)throw 0;$("frTxt").value=fr;$("sayLike").value="";$("phonMsg").textContent="For the easy pronunciation, tap 'Copy a prompt for Claude', paste it in the Claude app, and paste the answer here. Or just use Listen."}
   $("trOut").classList.remove("hide");$("trMsg").textContent="Machine translations can be off. Fix the French box if Claude or she suggests better."}
  catch(e){$("trMsg").textContent="Couldn't translate right now. You can type the French yourself below.";$("trOut").classList.remove("hide")}
  finally{$("trBtn").disabled=false}};
