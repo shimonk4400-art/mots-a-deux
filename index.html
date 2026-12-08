@@ -13,7 +13,9 @@
    PICTURE: flat-vector street scene header; arched, sun-coloured cards
    COLOUR and TYPE: sky blue, terracotta, ochre, bougainvillea pink, palm green; DM Serif Display + Rubik + Caveat
    LAYOUT: one person per page, one long sunny scroll */
-:root{color-scheme:light dark;--bg:light-dark(#fdf3e1,#1b2440);--card:light-dark(#fffaf0,#26304f);--ink:light-dark(#3b2016,#fbeedd);--mute:light-dark(#7a5646,#d3bfae);--blue:light-dark(#2f6fb5,#8cc0f0);--red:light-dark(#d9543a,#ff8a6a);--pink:light-dark(#d63f7f,#ff7fb0);--sun:#f2a93b;--sky:light-dark(#9fd6ea,#2c3d6b);--green:light-dark(#2f7d5b,#6fcf9f);--line:light-dark(#ecd7b8,#3a456b);--ok:light-dark(#2f7d5b,#6fcf9f);--wall1:light-dark(#f7c89b,#5a3a32);--wall2:light-dark(#bcd9f2,#2f4670);--wall3:light-dark(#fbe3a0,#5a4c2c);--wall4:light-dark(#f5c4c9,#5a3346)}
+:root{color-scheme:light dark;--bg:#fdf3e1;--card:#fffaf0;--ink:#3b2016;--mute:#7a5646;--blue:#2f6fb5;--red:#d9543a;--pink:#d63f7f;--sky:#9fd6ea;--green:#2f7d5b;--line:#ecd7b8;--ok:#2f7d5b;--wall1:#f7c89b;--wall2:#bcd9f2;--wall3:#fbe3a0;--wall4:#f5c4c9;--sun:#f2a93b;}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1b2440;--card:#26304f;--ink:#fbeedd;--mute:#d3bfae;--blue:#8cc0f0;--red:#ff8a6a;--pink:#ff7fb0;--sky:#2c3d6b;--green:#6fcf9f;--line:#3a456b;--ok:#6fcf9f;--wall1:#5a3a32;--wall2:#2f4670;--wall3:#5a4c2c;--wall4:#5a3346}}
+:root[data-theme=dark]{--bg:#1b2440;--card:#26304f;--ink:#fbeedd;--mute:#d3bfae;--blue:#8cc0f0;--red:#ff8a6a;--pink:#ff7fb0;--sky:#2c3d6b;--green:#6fcf9f;--line:#3a456b;--ok:#6fcf9f;--wall1:#5a3a32;--wall2:#2f4670;--wall3:#5a4c2c;--wall4:#5a3346}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
@@ -293,6 +295,8 @@ canvas.pad{width:100%;aspect-ratio:1;background:#fff;border-radius:16px;border:2
 </section>
 </div>
 
+<div id="errBox" style="display:none;margin:16px;padding:14px;border-radius:12px;background:#fde2dd;color:#5a1a10;font:14px/1.4 sans-serif"></div>
+<script>window.addEventListener("unhandledrejection",function(e){var b=document.getElementById("errBox");if(b&&e.reason&&e.reason!=="lock"&&e.reason!==0){b.style.display="block";b.textContent="Something went wrong. Please send Shimon a screenshot of this: "+(e.reason.message||e.reason);}});window.onerror=function(m,s,l,c){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Something went wrong. Please send Shimon a screenshot of this: "+m+" (line "+l+")";}};</script>
 <script>
 {
 /* ===== Paste the Firebase Realtime Database URL here, e.g. https://mots-a-deux-default-rtdb.europe-west1.firebasedatabase.app ===== */
@@ -306,7 +310,7 @@ const IDEAS=[["librairie","bookshop","library"],["préservatif","condom","jam"],
 const SILLY=["a very old sock","the noise a door makes","a lazy Sunday","a tiny spoon","a grumpy uncle","second breakfast","wet dog smell","a bad haircut","a small angry cloud","grandma's slippers"];
 const PENS=["#14203d","#e2343c","#1f4fd1","#f2a900","#137a4b"];
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const norm=s=>String(s||"").trim().toLowerCase();
 const ls={get(k,d){try{const v=localStorage.getItem("mots."+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("mots."+k,JSON.stringify(v))}catch(e){}}};
@@ -323,7 +327,7 @@ async function token(){if(!tok)throw "lock";if(Date.now()<tok.exp-60000)return t
  if(!r.ok){tok=null;ls.set("tok",null);throw "lock"}const j=await r.json();tok={id:j.id_token,rf:j.refresh_token,exp:Date.now()+(+j.expires_in)*1000};ls.set("tok",tok);return tok.id}
 const authQ=async()=>"?auth="+encodeURIComponent(await token());
 async function getAll(){if(!live)return demo.load();const r=await fetch(base+".json"+await authQ());if(r.status===401){tok=null;ls.set("tok",null);throw "lock"}if(!r.ok)throw 0;return (await r.json())||{}}
-async function put(path,val){if(!live){const d=demo.load();const p=path.split("/");let o=d;for(let i=0;i<p.length-1;i++)o=o[p[i]]=o[p[i]]||{};if(val===null)delete o[p.at(-1)];else o[p.at(-1)]=val;demo.save(d);return}
+async function put(path,val){if(!live){const d=demo.load();const p=path.split("/");let o=d;for(let i=0;i<p.length-1;i++)o=o[p[i]]=o[p[i]]||{};if(val===null)delete o[p[p.length-1]];else o[p[p.length-1]]=val;demo.save(d);return}
  const r=await fetch(base+"/"+path+".json"+await authQ(),{method:val===null?"DELETE":"PUT",body:val===null?undefined:JSON.stringify(val)});if(!r.ok)throw 0}
 let DATA={rounds:{},plays:{},feedback:{},voices:{}};
 async function refresh(){try{const d=await getAll();DATA={rounds:d.rounds||{},plays:d.plays||{},feedback:d.feedback||{},voices:d.voices||{}};render()}catch(e){if(e==="lock")return show();if(who==="him"&&!Object.keys(DATA.rounds).length)$("himSub").textContent="Couldn't reach the game. Check your connection and reopen."}}
