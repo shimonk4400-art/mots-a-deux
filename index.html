@@ -66,7 +66,8 @@ input,textarea{width:100%;font-size:16px;padding:12px;border-radius:12px;border:
 .who h1{font-size:clamp(38px,10vw,54px);margin-bottom:10px}
 .who p{color:var(--mute);margin:0 0 22px}
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.pick button{min-height:170px;border-radius:90px 90px 14px 14px;border:0;font:28px/1.1 "DM Serif Display",serif;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding-bottom:22px;box-shadow:inset 0 0 0 8px rgba(255,255,255,.18)}
+.pick .ani{width:96px;height:96px;margin-bottom:6px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.15))}.hero .ani{width:64px;height:64px;flex:none}.hero .hd{display:flex;align-items:center;gap:12px}
+.pick button{min-height:230px;border-radius:90px 90px 14px 14px;border:0;font:28px/1.1 "DM Serif Display",serif;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding-bottom:22px;box-shadow:inset 0 0 0 8px rgba(255,255,255,.18)}
 .pick button small{font:400 14px Rubik,sans-serif;color:#fff;opacity:.9}
 .pick .her{background:#d9543a}.pick .him{background:#2f6fb5}
 .pick button{position:relative}.pick button::after{content:"";position:absolute;right:20px;top:58%;width:10px;height:10px;border-radius:50%;background:#f2a93b}
@@ -82,8 +83,8 @@ input,textarea{width:100%;font-size:16px;padding:12px;border-radius:12px;border:
   <h1>Who's playing?</h1>
   <p>A little French game for two. One sets the rounds, the other guesses.</p>
   <div class="pick">
-    <button class="her" data-who="her">Isabelle<small>sets the rounds</small></button>
-    <button class="him" data-who="him">Shimon<small>guesses</small></button>
+    <button class="her" data-who="her"><svg class="ani" viewBox="0 0 100 100" aria-hidden="true"><path d="M42 74C40 86 38 94 36 100H66C63 92 61 84 59 74z" fill="#8f7f72"/><path d="M43 86C47 90 53 90 57 86L56.5 92C53 95 47 95 43.5 92z" fill="#f4efe8"/><ellipse cx="25" cy="22" rx="19" ry="10" transform="rotate(-38 25 22)" fill="#a39385"/><ellipse cx="75" cy="22" rx="19" ry="10" transform="rotate(38 75 22)" fill="#a39385"/><ellipse cx="26" cy="22.5" rx="13" ry="5.5" transform="rotate(-38 26 22.5)" fill="#d99a9a"/><ellipse cx="74" cy="22.5" rx="13" ry="5.5" transform="rotate(38 74 22.5)" fill="#d99a9a"/><path d="M50 18C40 18 36 26 37 38C38 52 42 66 45 74C47 79 53 79 55 74C58 66 62 52 63 38C64 26 60 18 50 18z" fill="#a89889"/><path d="M45 66C46 72 47 76 48 77H52C53 76 54 72 55 66C52 68 48 68 45 66z" fill="#7d6d62"/><ellipse cx="50" cy="75" rx="4.5" ry="3" fill="#2a1f1a"/><path d="M42 41L50 47L58 41" stroke="#f4efe8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="42" cy="35" rx="2.6" ry="3" fill="#2a1f1a"/><ellipse cx="58" cy="35" rx="2.6" ry="3" fill="#2a1f1a"/><circle cx="42.8" cy="34" r=".8" fill="#fff"/><circle cx="58.8" cy="34" r=".8" fill="#fff"/></svg>Isabelle<small>sets the rounds</small></button>
+    <button class="him" data-who="him"><svg class="ani" viewBox="0 0 100 100" aria-hidden="true"><circle cx="29" cy="30" r="11" fill="#7a4e2e"/><circle cx="71" cy="30" r="11" fill="#7a4e2e"/><circle cx="30" cy="31" r="5.5" fill="#e7b48a"/><circle cx="70" cy="31" r="5.5" fill="#e7b48a"/><path d="M50 22C30 22 18 36 18 54C18 74 34 88 50 88C66 88 82 74 82 54C82 36 70 22 50 22z" fill="#d6a064"/><path d="M50 22C42 22 38 30 40 40L50 46L60 40C62 30 58 22 50 22z" fill="#c08850"/><path d="M33 50C36 46 42 46 46 50C42 54 37 54 33 50z" fill="#e8c34a"/><path d="M67 50C64 46 58 46 54 50C58 54 63 54 67 50z" fill="#e8c34a"/><ellipse cx="40" cy="50" rx="1.6" ry="3" fill="#2a1a10"/><ellipse cx="60" cy="50" rx="1.6" ry="3" fill="#2a1a10"/><path d="M46 52c0 6-3 9-6 12M54 52c0 6 3 9 6 12" stroke="#6b4426" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="43" cy="69" rx="9" ry="7" fill="#f6ead8"/><ellipse cx="57" cy="69" rx="9" ry="7" fill="#f6ead8"/><path d="M50 77c-6 0-9 4-9 6 4 3 14 3 18 0 0-2-3-6-9-6z" fill="#f6ead8"/><path d="M45 61h10l-5 6z" fill="#d97a74"/></svg>Shimon<small>guesses</small></button>
   </div>
 </section>
 
@@ -111,7 +112,7 @@ canvas.pad{width:100%;aspect-ratio:1;background:#fff;border-radius:16px;border:2
 </style>
 <section id="v-her" class="hide">
   <div class="hero">
-    <h1>Bonjour Isabelle</h1>
+    <div class="hd"><svg class="ani" viewBox="0 0 100 100" aria-hidden="true"><path d="M42 74C40 86 38 94 36 100H66C63 92 61 84 59 74z" fill="#8f7f72"/><path d="M43 86C47 90 53 90 57 86L56.5 92C53 95 47 95 43.5 92z" fill="#f4efe8"/><ellipse cx="25" cy="22" rx="19" ry="10" transform="rotate(-38 25 22)" fill="#a39385"/><ellipse cx="75" cy="22" rx="19" ry="10" transform="rotate(38 75 22)" fill="#a39385"/><ellipse cx="26" cy="22.5" rx="13" ry="5.5" transform="rotate(-38 26 22.5)" fill="#d99a9a"/><ellipse cx="74" cy="22.5" rx="13" ry="5.5" transform="rotate(38 74 22.5)" fill="#d99a9a"/><path d="M50 18C40 18 36 26 37 38C38 52 42 66 45 74C47 79 53 79 55 74C58 66 62 52 63 38C64 26 60 18 50 18z" fill="#a89889"/><path d="M45 66C46 72 47 76 48 77H52C53 76 54 72 55 66C52 68 48 68 45 66z" fill="#7d6d62"/><ellipse cx="50" cy="75" rx="4.5" ry="3" fill="#2a1f1a"/><path d="M42 41L50 47L58 41" stroke="#f4efe8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="42" cy="35" rx="2.6" ry="3" fill="#2a1f1a"/><ellipse cx="58" cy="35" rx="2.6" ry="3" fill="#2a1f1a"/><circle cx="42.8" cy="34" r=".8" fill="#fff"/><circle cx="58.8" cy="34" r=".8" fill="#fff"/></svg><h1>Bonjour Isabelle</h1></div>
     <p>Shimon knows zero French. You're the teacher and the game master. Make a round below and it shows up on his phone by itself.</p>
     <ol class="steps">
       <li><b class="n">1</b><span>Pick a game and set up a round. It takes a minute.</span></li>
@@ -200,7 +201,7 @@ canvas.pad{width:100%;aspect-ratio:1;background:#fff;border-radius:16px;border:2
 </style>
 <section id="v-him" class="hide">
   <div class="hero">
-    <h1>Salut Shimon</h1>
+    <div class="hd"><svg class="ani" viewBox="0 0 100 100" aria-hidden="true"><circle cx="29" cy="30" r="11" fill="#7a4e2e"/><circle cx="71" cy="30" r="11" fill="#7a4e2e"/><circle cx="30" cy="31" r="5.5" fill="#e7b48a"/><circle cx="70" cy="31" r="5.5" fill="#e7b48a"/><path d="M50 22C30 22 18 36 18 54C18 74 34 88 50 88C66 88 82 74 82 54C82 36 70 22 50 22z" fill="#d6a064"/><path d="M50 22C42 22 38 30 40 40L50 46L60 40C62 30 58 22 50 22z" fill="#c08850"/><path d="M33 50C36 46 42 46 46 50C42 54 37 54 33 50z" fill="#e8c34a"/><path d="M67 50C64 46 58 46 54 50C58 54 63 54 67 50z" fill="#e8c34a"/><ellipse cx="40" cy="50" rx="1.6" ry="3" fill="#2a1a10"/><ellipse cx="60" cy="50" rx="1.6" ry="3" fill="#2a1a10"/><path d="M46 52c0 6-3 9-6 12M54 52c0 6 3 9 6 12" stroke="#6b4426" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="43" cy="69" rx="9" ry="7" fill="#f6ead8"/><ellipse cx="57" cy="69" rx="9" ry="7" fill="#f6ead8"/><path d="M50 77c-6 0-9 4-9 6 4 3 14 3 18 0 0-2-3-6-9-6z" fill="#f6ead8"/><path d="M45 61h10l-5 6z" fill="#d97a74"/></svg><h1>Salut Shimon</h1></div>
     <p id="himSub">Loading rounds from Isabelle…</p>
   </div>
   <div id="play"></div>
