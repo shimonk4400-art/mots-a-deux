@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mots à deux</title>
+<meta name="claude:search" content="A two-player French word game for a couple. One player sets up rounds: a bluff where you write a French word with one real and two fake meanings, and a finger-drawing round; the other player opens the page and plays them, and the setter sees the answers. Also has a private phrase helper for translating a sweet message into French. Like Pictionary mixed with Balderdash, with an airmail-letter look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful and tender, a love letter that is also game night
+   IDEA: airmail between Israel and Belgium; each round is a little letter
+   PICTURE: the game cards themselves, framed by airmail stripes
+   COLOUR and TYPE: white paper, airmail blue + red, Belgian-yellow accent; Rubik
+   LAYOUT: one person per page, one long calm scroll of big cards */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1528);--card:light-dark(#f3f5fc,#18213d);--ink:light-dark(#14203d,#eef1f8);--mute:light-dark(#566283,#a5b0cc);--blue:light-dark(#1f4fd1,#86a3ff);--red:light-dark(#e2343c,#ff7076);--sun:#ffd23f;--line:light-dark(#d9dff0,#2a3558);--ok:light-dark(#137a4b,#5fd69c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px 14px;font-weight:500}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.ghost{border-color:transparent;background:none;color:var(--blue)}
+input,textarea{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px 56px}
+.mute{color:var(--mute);font-size:14px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.air{height:10px;background:repeating-linear-gradient(-45deg,var(--red) 0 14px,#fff 14px 22px,var(--blue) 22px 36px,#fff 36px 44px)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 0 4px;gap:8px}
+.logo{font-weight:800;font-size:20px}.logo span{color:var(--red)}
+.demo{background:var(--sun);color:#14203d;font-size:14px;padding:8px 12px;border-radius:12px;margin:8px 0}
+</style>
+<div class="air"></div>
+<div class="wrap">
+<div class="top"><div class="logo">Mots <span>à</span> deux</div><button class="ghost hide" id="swap">Switch person</button></div>
+<div class="demo hide" id="demo">Preview mode: rounds save on this device only until the database is connected.</div>
+
+<style>
+.who{padding:28px 0}
+.who h1{font-size:clamp(34px,9vw,48px);font-weight:800;margin-bottom:10px}
+.who p{color:var(--mute);margin:0 0 22px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pick button{min-height:140px;border-radius:22px;font-size:22px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.pick button small{font-size:14px;font-weight:400;color:var(--mute)}
+.pick .her{border-color:var(--red)}.pick .him{border-color:var(--blue)}
+.flag{display:flex;height:14px;width:44px;border-radius:3px;overflow:hidden}.flag i{flex:1}
+</style>
+<section id="v-lock" class="who hide">
+  <h1>Bienvenue</h1>
+  <p>This little game is just for two. Enter the password to come in. You only need to do it once on each phone.</p>
+  <form id="lockF"><input type="password" id="pw" autocomplete="current-password" placeholder="Password" aria-label="Password">
+  <div class="row" style="margin-top:12px"><button class="pri" id="pwBtn">Come in</button><span class="mute" id="pwErr"></span></div></form>
+</section>
+
+<section id="v-who" class="who hide">
+  <h1>Who's playing?</h1>
+  <p>A little French game for two. One sets the rounds, the other guesses.</p>
+  <div class="pick">
+    <button class="her" data-who="her"><span class="flag"><i style="background:#111"></i><i style="background:#ffd23f"></i><i style="background:#e2343c"></i></span>Isabelle<small>sets the rounds</small></button>
+    <button class="him" data-who="him"><span class="flag"><i style="background:#fff;border:1px solid #ccd"></i><i style="background:#1f4fd1"></i><i style="background:#fff;border:1px solid #ccd"></i></span>Shimon<small>guesses</small></button>
+  </div>
+</section>
+
+<style>
+.hero{padding:18px 0 6px}.hero h1{font-size:clamp(32px,8vw,44px);font-weight:800}
+.hero p{margin:8px 0 0}
+.steps{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px}
+.steps li{display:flex;gap:12px;align-items:flex-start}
+.steps b.n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:15px}
+.card{background:var(--card);border-radius:22px;padding:20px;margin:16px 0}
+.card h2{font-size:24px;font-weight:800;margin-bottom:4px}
+.kicker{display:inline-block;font-size:13px;font-weight:500;background:var(--sun);color:#14203d;border-radius:99px;padding:2px 10px;margin-bottom:8px}
+.field{margin:12px 0}.field label{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
+.ideas{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.ideas button{min-height:40px;font-size:14px;padding:4px 12px;border-radius:99px}
+canvas.pad{width:100%;aspect-ratio:1;background:#fff;border-radius:16px;border:2px solid var(--line);touch-action:none;display:block}
+.pens{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pen{width:44px;height:44px;border-radius:50%;padding:0}
+.pen[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.msg{font-size:14px;font-weight:500;color:var(--ok);min-height:20px}
+.list{list-style:none;padding:0;margin:8px 0}
+.list li{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:center}
+.res{font-size:14px}.res.ok{color:var(--ok)}.res.no{color:var(--red)}
+</style>
+<section id="v-her" class="hide">
+  <div class="hero">
+    <h1>Bonjour Isabelle</h1>
+    <p>Shimon knows zero French. You're the teacher and the game master. Make a round below and it shows up on his phone by itself.</p>
+    <ol class="steps">
+      <li><b class="n">1</b><span>Pick a game and set up a round. It takes a minute.</span></li>
+      <li><b class="n">2</b><span>Shimon opens the page and plays it whenever he wants.</span></li>
+      <li><b class="n">3</b><span>Come back here to see what he guessed.</span></li>
+    </ol>
+  </div>
+
+  <div class="card hide" id="vCard">
+    <span class="kicker">From Shimon</span>
+    <h2>He recorded something for you</h2>
+    <p class="mute">In his very best French. Press play.</p>
+    <ul class="list" id="vList"></ul>
+  </div>
+
+  <div class="card">
+    <span class="kicker">Game 1</span>
+    <h2>Faux ami bluff</h2>
+    <p>Write a French word with its real meaning and two fake ones. He has to guess the real one. Words that look like English but aren't are the most fun.</p>
+    <p class="mute" style="margin-bottom:2px">Need an idea? Tap one:</p>
+    <div class="ideas" id="ideas"></div>
+    <div class="field"><label for="bw">French word</label><input id="bw" autocomplete="off" placeholder="librairie"></div>
+    <div class="field"><label for="br">What it really means</label><input id="br" autocomplete="off" placeholder="bookshop"></div>
+    <div class="field"><label for="bf1">Fake meaning 1</label><input id="bf1" autocomplete="off" placeholder="library"></div>
+    <div class="field"><label for="bf2">Fake meaning 2 <span class="mute">(or leave empty and the game invents one)</span></label><input id="bf2" autocomplete="off" placeholder=""></div>
+    <div class="row"><button class="pri" id="sendB">Send to Shimon</button><span class="msg" id="msgB"></span></div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">Game 2</span>
+    <h2>Draw it</h2>
+    <p>Draw something with your finger and write the French word. He watches your drawing appear and picks the word from four French options.</p>
+    <canvas class="pad" id="pad" width="600" height="600" aria-label="Drawing area"></canvas>
+    <div class="pens" id="pens"></div>
+    <div class="row"><button id="undo">Undo</button><button id="clear">Clear</button><button class="ghost" id="randW">Give me a word to draw</button></div>
+    <div class="field"><label for="dw">French word</label><input id="dw" autocomplete="off" placeholder="escargot"></div>
+    <div class="field"><label for="dm">In English</label><input id="dm" autocomplete="off" placeholder="snail"></div>
+    <p class="mute">The game adds three other French words as wrong answers.</p>
+    <div class="row"><button class="pri" id="sendD">Send to Shimon</button><span class="msg" id="msgD"></span></div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">His answers</span>
+    <h2>How Shimon is doing</h2>
+    <ul class="list" id="herList"></ul>
+  </div>
+
+  <div class="card">
+    <span class="kicker">Your opinion</span>
+    <h2>What do you think?</h2>
+    <p>Shimon made this for you two. Tell him what you like, what's annoying, what you'd add.</p>
+    <textarea id="fb" rows="3" placeholder="I love the drawing one, but…"></textarea>
+    <div class="row" style="margin-top:10px"><button class="pri" id="sendF">Send</button><span class="msg" id="msgF"></span></div>
+  </div>
+</section>
+
+<style>
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.opts button{min-height:66px;font-size:18px;background:var(--bg);line-height:1.2}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--bg))}
+.opts button.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--bg))}
+.big{font-size:clamp(36px,10vw,54px);font-weight:800;line-height:1.05;margin:8px 0;overflow-wrap:anywhere}
+.reveal{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg)}
+.empty{text-align:center;padding:26px 10px}.empty .big{font-size:40px}
+.fbq{border-left:4px solid var(--red);padding:4px 12px;margin:8px 0}
+</style>
+<section id="v-him" class="hide">
+  <div class="hero">
+    <h1>Salut Shimon</h1>
+    <p id="himSub">Loading rounds from Isabelle…</p>
+  </div>
+  <div id="play"></div>
+
+  <div class="card">
+    <span class="kicker">Collected</span>
+    <h2>Words you've played</h2>
+    <ul class="list" id="wordList"></ul>
+  </div>
+
+  <div class="card" id="fbCard">
+    <span class="kicker">From Isabelle</span>
+    <h2>Her notes</h2>
+    <div id="fbList"></div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">Voice note for her</span>
+    <h2>Say something sweet in French</h2>
+    <p class="mute">Write it in English, get the French and how to pronounce it, practise, then record it. She only sees your recording and the French, not the practice.</p>
+    <textarea id="en" rows="3" placeholder="You make me happy, even from far away"></textarea>
+    <div class="row" style="margin-top:10px"><button class="pri" id="trBtn">Get the French</button></div>
+    <p class="mute" id="trMsg"></p>
+    <div id="trOut" class="reveal hide">
+      <div class="field" style="margin-top:0"><label for="frTxt">In French</label><textarea id="frTxt" rows="2"></textarea></div>
+      <div class="field"><label for="sayLike">How to say it</label><textarea id="sayLike" rows="2" placeholder="voo muh REND oo-ruh"></textarea></div>
+      <div class="row"><button id="lis">▶ Listen</button><button id="lisS">▶ Slowly</button><button class="ghost" id="cpPrompt">Copy a prompt for Claude</button></div>
+      <p class="mute" id="phonMsg"></p>
+      <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+        <div class="row"><button class="pri" id="rec">● Record</button><span id="recT" class="mute"></span></div>
+        <audio id="recA" controls class="hide" style="width:100%;margin-top:10px"></audio>
+        <div class="row" style="margin-top:10px"><button class="pri hide" id="sendV">Send to Isabelle</button><button class="hide" id="redo">Record again</button><span class="msg" id="msgV"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+{
+/* ===== Paste the Firebase Realtime Database URL here, e.g. https://mots-a-deux-default-rtdb.europe-west1.firebasedatabase.app ===== */
+const DB="";
+/* ===== Firebase login (one shared account). API key and email are fine to be public; the password is never stored in this file. ===== */
+const API_KEY="";
+const LOGIN_EMAIL="";
+
+const BANK=[["pomme","apple"],["pain","bread"],["fromage","cheese"],["gâteau","cake"],["café","coffee"],["frites","fries"],["chocolat","chocolate"],["gaufre","waffle"],["fraise","strawberry"],["banane","banana"],["œuf","egg"],["glace","ice cream"],["croissant","croissant"],["carotte","carrot"],["citron","lemon"],["chat","cat"],["chien","dog"],["oiseau","bird"],["poisson","fish"],["cheval","horse"],["vache","cow"],["cochon","pig"],["lapin","rabbit"],["souris","mouse"],["ours","bear"],["lion","lion"],["singe","monkey"],["papillon","butterfly"],["tortue","turtle"],["escargot","snail"],["abeille","bee"],["canard","duck"],["grenouille","frog"],["soleil","sun"],["lune","moon"],["étoile","star"],["nuage","cloud"],["pluie","rain"],["neige","snow"],["arbre","tree"],["fleur","flower"],["mer","sea"],["montagne","mountain"],["feu","fire"],["arc-en-ciel","rainbow"],["maison","house"],["voiture","car"],["vélo","bike"],["avion","plane"],["bateau","boat"],["livre","book"],["téléphone","phone"],["clé","key"],["lit","bed"],["chaise","chair"],["lunettes","glasses"],["parapluie","umbrella"],["chapeau","hat"],["chaussure","shoe"],["cadeau","gift"],["guitare","guitar"],["ballon","ball"],["cœur","heart"],["main","hand"],["œil","eye"],["bouche","mouth"],["pied","foot"],["bisou","kiss"],["bébé","baby"],["sourire","smile"]];
+const IDEAS=[["librairie","bookshop","library"],["préservatif","condom","jam"],["coin","corner","money"],["blesser","to hurt","to bless"],["raisin","grape","raisin"],["chair","flesh","chair"],["rester","to stay","to rest"],["location","rental","place"],["journée","day","journey"],["pain","bread","pain"]];
+const SILLY=["a very old sock","the noise a door makes","a lazy Sunday","a tiny spoon","a grumpy uncle","second breakfast","wet dog smell","a bad haircut","a small angry cloud","grandma's slippers"];
+const PENS=["#14203d","#e2343c","#1f4fd1","#f2a900","#137a4b"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s||"").trim().toLowerCase();
+const ls={get(k,d){try{const v=localStorage.getItem("mots."+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("mots."+k,JSON.stringify(v))}catch(e){}}};
+
+/* ===== data: Firebase REST, or this-device preview ===== */
+const live=!!DB;
+const base=DB.replace(/\/+$/,"")+"/mots";
+const demo={load(){return ls.get("demo",{rounds:{},plays:{},feedback:{}})},save(d){ls.set("demo",d)}};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let tok=ls.get("tok",null);
+async function signIn(pw){const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+API_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:LOGIN_EMAIL,password:pw,returnSecureToken:true})});if(!r.ok)throw 0;const j=await r.json();tok={id:j.idToken,rf:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000};ls.set("tok",tok)}
+async function token(){if(!tok)throw "lock";if(Date.now()<tok.exp-60000)return tok.id;
+ const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+API_KEY,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(tok.rf)});
+ if(!r.ok){tok=null;ls.set("tok",null);throw "lock"}const j=await r.json();tok={id:j.id_token,rf:j.refresh_token,exp:Date.now()+(+j.expires_in)*1000};ls.set("tok",tok);return tok.id}
+const authQ=async()=>"?auth="+encodeURIComponent(await token());
+async function getAll(){if(!live)return demo.load();const r=await fetch(base+".json"+await authQ());if(r.status===401){tok=null;ls.set("tok",null);throw "lock"}if(!r.ok)throw 0;return (await r.json())||{}}
+async function put(path,val){if(!live){const d=demo.load();const p=path.split("/");let o=d;for(let i=0;i<p.length-1;i++)o=o[p[i]]=o[p[i]]||{};if(val===null)delete o[p.at(-1)];else o[p.at(-1)]=val;demo.save(d);return}
+ const r=await fetch(base+"/"+path+".json"+await authQ(),{method:val===null?"DELETE":"PUT",body:val===null?undefined:JSON.stringify(val)});if(!r.ok)throw 0}
+let DATA={rounds:{},plays:{},feedback:{},voices:{}};
+async function refresh(){try{const d=await getAll();DATA={rounds:d.rounds||{},plays:d.plays||{},feedback:d.feedback||{},voices:d.voices||{}};render()}catch(e){if(e==="lock")return show();if(who==="him"&&!Object.keys(DATA.rounds).length)$("himSub").textContent="Couldn't reach the game. Check your connection and reopen."}}
+
+/* ===== speech ===== */
+let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}
+function speak(t,slow){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";const v=voices.find(v=>/^fr-BE/i.test(v.lang))||voices.find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;u.rate=slow?.6:.9;speechSynthesis.speak(u)}catch(e){}}
+
+/* ===== who ===== */
+let who=ls.get("who",null);const H={"#isabelle":"her","#shimon":"him"}[location.hash.toLowerCase()];const locked=!!H;if(H){who=H;ls.set("who",who)}
+function show(){const lockd=live&&!tok;const v0=lockd?"lock":(who||"who");["lock","who","her","him"].forEach(v=>$("v-"+v).classList.toggle("hide",v!==v0));$("swap").classList.toggle("hide",!who||locked||lockd);if(lockd){scrollTo(0,0);return}$("demo").classList.toggle("hide",live);if(who)refresh();scrollTo(0,0)}
+$("lockF").onsubmit=async e=>{e.preventDefault();const pw=$("pw").value;if(!pw)return;$("pwBtn").disabled=true;$("pwErr").textContent="Checking…";
+ try{await signIn(pw);$("pw").value="";$("pwErr").textContent="";show()}catch(err){$("pwErr").textContent="That's not it. Try again."}finally{$("pwBtn").disabled=false}};
+document.querySelectorAll("[data-who]").forEach(b=>b.onclick=()=>{who=b.dataset.who;ls.set("who",who);show()});
+$("swap").onclick=()=>{who=null;ls.set("who",null);show()};
+
+/* ===== HER ===== */
+$("ideas").innerHTML=IDEAS.map((x,i)=>`<button data-i="${i}">${esc(x[0])}</button>`).join("");
+$("ideas").onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=IDEAS[+b.dataset.i];$("bw").value=x[0];$("br").value=x[1];$("bf1").value=x[2];$("bf2").value=""};
+const flash=(id,t)=>{$(id).textContent=t;setTimeout(()=>{if($(id).textContent===t)$(id).textContent=""},4000)};
+$("sendB").onclick=async()=>{const w=$("bw").value.trim(),m=$("br").value.trim();if(!w||!m)return flash("msgB","Add the word and its real meaning.");
+ const f=[$("bf1").value.trim(),$("bf2").value.trim()].filter(Boolean);const id=newId();
+ try{await put("rounds/"+id,{g:"b",w,m,f,t:Date.now()});["bw","br","bf1","bf2"].forEach(i=>$(i).value="");flash("msgB","Sent! He'll see it next time he opens.");refresh()}catch(e){flash("msgB","Couldn't send. Try again.")}};
+let strokes=[],cur=null,pen=0;
+$("pens").innerHTML=PENS.map((c,i)=>`<button class="pen" data-p="${i}" style="background:${c}" aria-label="Colour ${i+1}" aria-pressed="${i===0}"></button>`).join("");
+$("pens").onclick=e=>{const b=e.target.closest(".pen");if(!b)return;pen=+b.dataset.p;document.querySelectorAll(".pen").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+const pad=$("pad"),pctx=pad.getContext("2d");
+function drawStrokes(ctx,ss,S,limit){ctx.fillStyle="#fff";ctx.fillRect(0,0,S,S);ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=S/300*5;let n=0;for(const s of ss){ctx.strokeStyle=PENS[s.c]||PENS[0];ctx.beginPath();for(let i=0;i<s.p.length;i+=2){if(limit!=null&&n>=limit)break;const x=s.p[i]*S/300,y=s.p[i+1]*S/300;i?ctx.lineTo(x,y):ctx.moveTo(x,y);if(s.p.length===2)ctx.lineTo(x+.1,y+.1);n++}ctx.stroke();if(limit!=null&&n>=limit)break}}
+const redraw=()=>drawStrokes(pctx,strokes,600);redraw();
+const pt=e=>{const r=pad.getBoundingClientRect();return[Math.round(Math.max(0,Math.min(300,(e.clientX-r.left)/r.width*300))),Math.round(Math.max(0,Math.min(300,(e.clientY-r.top)/r.height*300)))]};
+pad.addEventListener("pointerdown",e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);cur={c:pen,p:pt(e)};strokes.push(cur);redraw()});
+pad.addEventListener("pointermove",e=>{if(!cur)return;const[x,y]=pt(e),l=cur.p.length;if(Math.hypot(x-cur.p[l-2],y-cur.p[l-1])<3)return;cur.p.push(x,y);redraw()});
+const endS=()=>{cur=null};pad.addEventListener("pointerup",endS);pad.addEventListener("pointercancel",endS);
+$("undo").onclick=()=>{strokes.pop();redraw()};$("clear").onclick=()=>{strokes=[];redraw()};
+$("randW").onclick=()=>{const b=BANK[Math.floor(Math.random()*BANK.length)];$("dw").value=b[0];$("dm").value=b[1]};
+$("sendD").onclick=async()=>{const w=$("dw").value.trim(),m=$("dm").value.trim();if(!strokes.length)return flash("msgD","Draw something first.");if(!w)return flash("msgD","Write the French word.");
+ const id=newId();try{await put("rounds/"+id,{g:"d",w,m,s:strokes.map(s=>({c:s.c,p:s.p})),t:Date.now()});strokes=[];redraw();$("dw").value="";$("dm").value="";flash("msgD","Sent! He'll see it next time he opens.");refresh()}catch(e){flash("msgD","Couldn't send. Try again.")}};
+$("sendF").onclick=async()=>{const t=$("fb").value.trim();if(!t)return;try{await put("feedback/"+newId(),{t,at:Date.now()});$("fb").value="";flash("msgF","Thank you! He'll see it.")}catch(e){flash("msgF","Couldn't send. Try again.")}};
+function renderVoices(){const vs=Object.entries(DATA.voices).sort((a,b)=>b[1].t-a[1].t).filter(([,v])=>/^data:audio\//.test(v.a||""));$("vCard").classList.toggle("hide",!vs.length);
+ $("vList").innerHTML=vs.map(([id,v])=>`<li style="display:block"><b>${esc(v.fr||"(a surprise)")}</b><audio controls preload="none" style="width:100%;margin-top:8px" data-src="${esc(id)}"></audio><details><summary class="mute">What he meant</summary>${esc(v.en)}</details><span class="mute">${new Date(v.t).toLocaleDateString()}</span></li>`).join("");
+ $("vList").querySelectorAll("audio").forEach(a=>{a.src=DATA.voices[a.dataset.src].a})}
+function renderHer(){renderVoices();const rs=Object.entries(DATA.rounds).sort((a,b)=>b[1].t-a[1].t);
+ $("herList").innerHTML=rs.length?rs.map(([id,r])=>{const p=DATA.plays[id];const st=p?`<span class="res ${p.ok?"ok":"no"}">${p.ok?"Got it right":"Guessed “"+esc(p.pick)+"”"}</span>`:`<span class="mute">Not played yet</span>`;
+  return `<li><div><b>${esc(r.w)}</b> <span class="mute">${r.g==="d"?"drawing":"bluff"}</span><br>${st}</div>${p?"":`<button class="ghost" data-del="${esc(id)}" aria-label="Delete round">Delete</button>`}</li>`}).join(""):`<li class="mute">No rounds yet. Make your first one above.</li>`}
+$("herList").onclick=async e=>{const b=e.target.closest("[data-del]");if(!b)return;try{await put("rounds/"+b.dataset.del,null);refresh()}catch(e){}};
+
+/* ===== HIM ===== */
+let queue=[],curRound=null;
+function optsFor(r){if(r.g==="b"){const real=r.m;let f=(r.f||[]).slice();if(f.length<2)f.push(shuf(SILLY)[0]);if(f.length<2)f.push(shuf(SILLY)[1]);return shuf([real,...f.slice(0,2)]).map(t=>({t,ok:t===real}))}
+ const pool=shuf(BANK.filter(x=>norm(x[0])!==norm(r.w))).slice(0,3);return shuf([{t:r.w,ok:true},...pool.map(x=>({t:x[0],ok:false}))])}
+function renderHim(){queue=Object.entries(DATA.rounds).filter(([id])=>!DATA.plays[id]).sort((a,b)=>a[1].t-b[1].t);
+ const n=queue.length;$("himSub").textContent=n?`Isabelle left you ${n} round${n>1?"s":""}. Bonne chance.`:"You're all caught up.";
+ if(!curRound)showRound();
+ const played=Object.entries(DATA.rounds).filter(([id])=>DATA.plays[id]).sort((a,b)=>DATA.plays[b[0]].t-DATA.plays[a[0]].t);
+ $("wordList").innerHTML=played.length?played.map(([id,r])=>`<li><div><b>${esc(r.w)}</b><br><span class="mute">${esc(r.m)}</span></div><button data-sp="${esc(r.w)}" aria-label="Listen">▶</button></li>`).join(""):`<li class="mute">Words show up here after you play them.</li>`;
+ const fb=Object.values(DATA.feedback).sort((a,b)=>b.at-a.at);$("fbCard").classList.toggle("hide",!fb.length);$("fbList").innerHTML=fb.map(f=>`<p class="fbq">${esc(f.t)}</p>`).join("")}
+$("wordList").onclick=e=>{const b=e.target.closest("[data-sp]");if(b)speak(b.dataset.sp)};
+function showRound(){const P=$("play");if(!queue.length){curRound=null;P.innerHTML=`<div class="card empty"><div class="big">À bientôt</div><p class="mute">No new rounds. Maybe ask Isabelle for one.</p></div>`;return}
+ const [id,r]=queue[0];curRound=id;const opts=optsFor(r);
+ const body=r.g==="b"?`<span class="kicker">Faux ami bluff</span><p class="mute" style="margin:0">What does this really mean?</p><div class="big">${esc(r.w)}</div><button id="sp1">▶ Hear it</button>`
+  :`<span class="kicker">Draw it</span><p class="mute" style="margin:0 0 8px">Isabelle drew this. Which French word is it?</p><canvas class="pad" id="view" width="600" height="600"></canvas><button class="ghost" id="replay">Watch again</button>`;
+ P.innerHTML=`<div class="card">${body}<div class="opts" id="op">${opts.map((o,i)=>`<button data-i="${i}">${esc(o.t)}</button>`).join("")}</div><div id="rv"></div></div>`;
+ if($("sp1"))$("sp1").onclick=()=>speak(r.w);
+ if(r.g==="d"){const c=$("view").getContext("2d");const total=(r.s||[]).reduce((a,s)=>a+s.p.length/2,0);let k=0,raf;const play=()=>{cancelAnimationFrame(raf);k=0;const step=()=>{k+=Math.max(2,total/90);drawStrokes(c,r.s||[],600,k);if(k<total)raf=requestAnimationFrame(step)};matchMedia("(prefers-reduced-motion:reduce)").matches?drawStrokes(c,r.s||[],600):step()};play();$("replay").onclick=play}
+ $("op").onclick=async e=>{const b=e.target.closest("button");if(!b||$("op").dataset.done)return;$("op").dataset.done=1;const o=opts[+b.dataset.i];
+  [...$("op").children].forEach((x,i)=>{if(opts[i].ok)x.classList.add("right");else if(x===b)x.classList.add("wrong")});
+  speak(r.w);const play={pick:o.t,ok:o.ok,t:Date.now()};
+  $("rv").innerHTML=`<div class="reveal"><b style="color:${o.ok?"var(--ok)":"var(--red)"}">${o.ok?"Bravo!":"Raté!"}</b> <b>${esc(r.w)}</b> means <b>${esc(r.m)}</b>. <button class="ghost" id="sp2">▶ again</button></div><div class="row" style="margin-top:10px"><button class="pri" id="nx">${queue.length>1?"Next round":"Done"}</button></div>`;
+  $("sp2").onclick=()=>speak(r.w);
+  try{await put("plays/"+id,play);DATA.plays[id]=play}catch(e){$("rv").insertAdjacentHTML("beforeend",`<p class="mute">Couldn't save this answer. It'll come back next time.</p>`)}
+  $("nx").onclick=()=>{curRound=null;renderHim()}}}
+
+/* ===== Say it + voice notes ===== */
+let sample=null;
+const sP=(window.claude&&typeof window.claude.use==="function")?window.claude.use("sample").then(s=>{sample=s;return s}).catch(()=>null):Promise.resolve(null);
+const PROMPT=t=>`Translate this message from a man to his girlfriend, a native French speaker from Belgium, into natural, warm spoken French. He knows zero French. Then give a pronunciation guide in simple English spelling with stressed syllables in CAPS. Message: "${t}"`;
+$("trBtn").onclick=async()=>{const t=$("en").value.trim();if(!t)return;$("trBtn").disabled=true;$("trMsg").textContent="Translating…";
+ try{
+  if(!sample)await Promise.race([sP,new Promise(r=>setTimeout(r,1500))]);
+  if(sample){const r=await sample.json(PROMPT(t)+`\nReply as JSON only: {"fr": "...", "say": "..."}`);if(!r||!r.fr)throw 0;$("frTxt").value=r.fr;$("sayLike").value=r.say||"";$("phonMsg").textContent=""}
+  else{const r=await fetch("https://api.mymemory.translated.net/get?langpair=en|fr&q="+encodeURIComponent(t));const j=await r.json();const fr=j&&j.responseData&&j.responseData.translatedText;if(!fr)throw 0;$("frTxt").value=fr;$("sayLike").value="";$("phonMsg").textContent="For the easy pronunciation, tap 'Copy a prompt for Claude', paste it in the Claude app, and paste the answer here. Or just use Listen."}
+  $("trOut").classList.remove("hide");$("trMsg").textContent="Machine translations can be off. Fix the French box if Claude or she suggests better."}
+ catch(e){$("trMsg").textContent="Couldn't translate right now. You can type the French yourself below.";$("trOut").classList.remove("hide")}
+ finally{$("trBtn").disabled=false}};
+$("lis").onclick=()=>speak($("frTxt").value);$("lisS").onclick=()=>speak($("frTxt").value,true);
+$("cpPrompt").onclick=async()=>{try{await navigator.clipboard.writeText(PROMPT($("en").value.trim()));$("phonMsg").textContent="Copied. Paste it into Claude."}catch(e){$("phonMsg").textContent="Couldn't copy on this device."}};
+let mr=null,chunks=[],recBlob=null,recTimer=null,recStart=0;const MAXS=45;
+function stopRec(){if(mr&&mr.state==="recording")mr.stop()}
+$("rec").onclick=async()=>{if(mr&&mr.state==="recording")return stopRec();
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const type=["audio/webm;codecs=opus","audio/mp4","audio/webm"].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||"";
+  mr=new MediaRecorder(stream,type?{mimeType:type,audioBitsPerSecond:32000}:{});chunks=[];
+  mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(recTimer);recBlob=new Blob(chunks,{type:mr.mimeType||"audio/webm"});$("recA").src=URL.createObjectURL(recBlob);$("recA").classList.remove("hide");$("rec").textContent="● Record";$("rec").classList.add("hide");$("sendV").classList.remove("hide");$("redo").classList.remove("hide");$("recT").textContent=""};
+  mr.start();recStart=Date.now();$("rec").textContent="■ Stop";recTimer=setInterval(()=>{const s=Math.floor((Date.now()-recStart)/1000);$("recT").textContent=`Recording… ${s}s / ${MAXS}s`;if(s>=MAXS)stopRec()},250)}
+ catch(e){$("recT").textContent="The microphone isn't available here. Allow it in the browser, or open the real game link (recording doesn't work inside the Claude preview)."}};
+$("redo").onclick=()=>{recBlob=null;$("recA").classList.add("hide");$("sendV").classList.add("hide");$("redo").classList.add("hide");$("rec").classList.remove("hide")};
+const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+$("sendV").onclick=async()=>{if(!recBlob)return;$("sendV").disabled=true;try{const a=await toB64(recBlob);await put("voices/"+newId(),{fr:$("frTxt").value.trim(),en:$("en").value.trim(),a,t:Date.now()});flash("msgV","Sent! It's waiting for her.");$("redo").click();$("en").value="";$("trOut").classList.add("hide")}catch(e){flash("msgV","Couldn't send. Try again.")}finally{$("sendV").disabled=false}};
+
+function render(){if(who==="her")renderHer();if(who==="him")renderHim()}
+setInterval(()=>{if(who&&!document.hidden&&!curRound)refresh()},20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&who&&!curRound)refresh()});
+show();
+}
+</script>
+</body>
+</html>
