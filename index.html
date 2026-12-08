@@ -66,7 +66,7 @@ input,textarea{width:100%;font-size:16px;padding:12px;border-radius:12px;border:
 .who h1{font-size:clamp(38px,10vw,54px);margin-bottom:10px}
 .who p{color:var(--mute);margin:0 0 22px}
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.pick .ani{width:96px;height:96px;margin-bottom:6px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.15))}.hero .ani{width:64px;height:64px;flex:none}.hero .hd{display:flex;align-items:center;gap:12px}
+.pick .ani{width:min(150px,100%);height:auto;aspect-ratio:6/5;margin-bottom:4px}.hero .ani{width:78px;height:65px;flex:none}.hero .hd{display:flex;align-items:center;gap:12px}
 .pick button{min-height:230px;border-radius:90px 90px 14px 14px;border:0;font:28px/1.1 "DM Serif Display",serif;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding-bottom:22px;box-shadow:inset 0 0 0 8px rgba(255,255,255,.18)}
 .pick button small{font:400 14px Rubik,sans-serif;color:#fff;opacity:.9}
 .pick .her{background:#d9543a}.pick .him{background:#2f6fb5}
@@ -83,8 +83,34 @@ input,textarea{width:100%;font-size:16px;padding:12px;border-radius:12px;border:
   <h1>Who's playing?</h1>
   <p>A little French game for two. One sets the rounds, the other guesses.</p>
   <div class="pick">
-    <button class="her" data-who="her"><svg class="ani" viewBox="0 0 100 100" aria-hidden="true"><path d="M42 74C40 86 38 94 36 100H66C63 92 61 84 59 74z" fill="#8f7f72"/><path d="M43 86C47 90 53 90 57 86L56.5 92C53 95 47 95 43.5 92z" fill="#f4efe8"/><ellipse cx="25" cy="22" rx="19" ry="10" transform="rotate(-38 25 22)" fill="#a39385"/><ellipse cx="75" cy="22" rx="19" ry="10" transform="rotate(38 75 22)" fill="#a39385"/><ellipse cx="26" cy="22.5" rx="13" ry="5.5" transform="rotate(-38 26 22.5)" fill="#d99a9a"/><ellipse cx="74" cy="22.5" rx="13" ry="5.5" transform="rotate(38 74 22.5)" fill="#d99a9a"/><path d="M50 18C40 18 36 26 37 38C38 52 42 66 45 74C47 79 53 79 55 74C58 66 62 52 63 38C64 26 60 18 50 18z" fill="#a89889"/><path d="M45 66C46 72 47 76 48 77H52C53 76 54 72 55 66C52 68 48 68 45 66z" fill="#7d6d62"/><ellipse cx="50" cy="75" rx="4.5" ry="3" fill="#2a1f1a"/><path d="M42 41L50 47L58 41" stroke="#f4efe8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="42" cy="35" rx="2.6" ry="3" fill="#2a1f1a"/><ellipse cx="58" cy="35" rx="2.6" ry="3" fill="#2a1f1a"/><circle cx="42.8" cy="34" r=".8" fill="#fff"/><circle cx="58.8" cy="34" r=".8" fill="#fff"/></svg>Isabelle<small>sets the rounds</small></button>
-    <button class="him" data-who="him"><svg class="ani" viewBox="0 0 100 100" aria-hidden="true"><circle cx="29" cy="30" r="11" fill="#7a4e2e"/><circle cx="71" cy="30" r="11" fill="#7a4e2e"/><circle cx="30" cy="31" r="5.5" fill="#e7b48a"/><circle cx="70" cy="31" r="5.5" fill="#e7b48a"/><path d="M50 22C30 22 18 36 18 54C18 74 34 88 50 88C66 88 82 74 82 54C82 36 70 22 50 22z" fill="#d6a064"/><path d="M50 22C42 22 38 30 40 40L50 46L60 40C62 30 58 22 50 22z" fill="#c08850"/><path d="M33 50C36 46 42 46 46 50C42 54 37 54 33 50z" fill="#e8c34a"/><path d="M67 50C64 46 58 46 54 50C58 54 63 54 67 50z" fill="#e8c34a"/><ellipse cx="40" cy="50" rx="1.6" ry="3" fill="#2a1a10"/><ellipse cx="60" cy="50" rx="1.6" ry="3" fill="#2a1a10"/><path d="M46 52c0 6-3 9-6 12M54 52c0 6 3 9 6 12" stroke="#6b4426" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="43" cy="69" rx="9" ry="7" fill="#f6ead8"/><ellipse cx="57" cy="69" rx="9" ry="7" fill="#f6ead8"/><path d="M50 77c-6 0-9 4-9 6 4 3 14 3 18 0 0-2-3-6-9-6z" fill="#f6ead8"/><path d="M45 61h10l-5 6z" fill="#d97a74"/></svg>Shimon<small>guesses</small></button>
+    <button class="her" data-who="her"><svg class="ani" aria-hidden="true" viewBox="0 0 120 100">
+<defs><clipPath id="kb"><path d="M30 50C30 40 44 36 60 37C74 38 84 40 86 48C88 58 80 64 64 65C46 66 30 62 30 50z"/></clipPath></defs>
+<g stroke="#6f5f55" stroke-width="3.2" stroke-linecap="round"><path d="M38 60L36 92"/><path d="M45 61L46 92"/><path d="M74 60L76 92"/><path d="M80 58L83 92"/></g>
+<path d="M31 46C27 46 25 50 26 54" stroke="#7d6d62" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M30 50C30 40 44 36 60 37C74 38 84 40 86 48C88 58 80 64 64 65C46 66 30 62 30 50z" fill="#9a8274"/>
+<g clip-path="url(#kb)" stroke="#f4efe8" stroke-width="1.6"><path d="M42 36L41 66M49 36L48 66M56 36L55 66M63 36L62 66M70 37L69 66M77 38L76 66"/></g>
+<path d="M78 42C82 34 86 24 89 16L96 18C94 28 90 40 86 50z" fill="#a89889"/>
+<path d="M86 32C88 34 90 34 91 32L90 36C88 37 87 36 86 34z" fill="#f4efe8"/>
+<ellipse cx="87" cy="9" rx="8" ry="3.6" transform="rotate(-50 87 9)" fill="#a39385"/><ellipse cx="87.3" cy="9" rx="5.5" ry="1.9" transform="rotate(-50 87.3 9)" fill="#d99a9a"/>
+<ellipse cx="96" cy="8" rx="8" ry="3.6" transform="rotate(-20 96 8)" fill="#a39385"/><ellipse cx="96.2" cy="8.2" rx="5.5" ry="1.9" transform="rotate(-20 96.2 8.2)" fill="#d99a9a"/>
+<path d="M88 14C90 10 96 10 98 14L106 24C107 27 104 29 101 27L90 21C88 19 87 17 88 14z" fill="#a89889"/>
+<path d="M92 16L97 18" stroke="#f4efe8" stroke-width="1.3" stroke-linecap="round"/>
+<circle cx="94" cy="14.5" r="1.3" fill="#2a1f1a"/><ellipse cx="104.5" cy="25.5" rx="2" ry="1.6" fill="#2a1f1a"/>
+</svg>Isabelle<small>sets the rounds</small></button>
+    <button class="him" data-who="him"><svg class="ani" aria-hidden="true" viewBox="0 0 120 100">
+<path d="M88 48C100 50 104 62 102 74C101 80 106 84 110 80" stroke="#c48a52" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M106.5 82.5C108.5 83 110 81.5 110 80" stroke="#5a3a24" stroke-width="5" fill="none" stroke-linecap="round"/>
+<g stroke="#b47a46" stroke-width="7" stroke-linecap="round"><path d="M40 60L36 88"/><path d="M80 58L86 88"/></g>
+<g stroke="#c98d55" stroke-width="7.5" stroke-linecap="round"><path d="M48 60L50 89"/><path d="M74 58L74 89"/></g>
+<path d="M30 46C30 38 44 36 60 37C76 38 90 40 90 50C90 60 78 62 62 62C46 62 30 56 30 46z" fill="#d39a5f"/>
+<path d="M40 56C50 61 66 62 80 59C70 64 50 64 40 56z" fill="#efd9bb"/>
+<path d="M38 44C35 37 28 33 21 34C16 35 13 38 11 41L6 44C5 47 7 50 10 50C14 53 24 54 38 50z" fill="#d6a064"/>
+<circle cx="24" cy="32.5" r="3.8" fill="#7a4e2e"/><circle cx="24.3" cy="33" r="1.8" fill="#e7b48a"/>
+<path d="M7 47C8 50 12 52 18 52C15 50 11 49 7 47z" fill="#f6ead8"/>
+<ellipse cx="6.5" cy="44.2" rx="1.7" ry="1.4" fill="#b3605a"/>
+<path d="M15 39C16.5 38 18.5 38 20 39C18.5 40.5 16.5 40.5 15 39z" fill="#e8c34a"/><circle cx="17.5" cy="39" r=".9" fill="#2a1a10"/>
+<path d="M15.5 41C14 43 12 44.5 9.5 45.5" stroke="#6b4426" stroke-width="1" fill="none" stroke-linecap="round"/>
+</svg>Shimon<small>guesses</small></button>
   </div>
 </section>
 
@@ -112,7 +138,20 @@ canvas.pad{width:100%;aspect-ratio:1;background:#fff;border-radius:16px;border:2
 </style>
 <section id="v-her" class="hide">
   <div class="hero">
-    <div class="hd"><svg class="ani" viewBox="0 0 100 100" aria-hidden="true"><path d="M42 74C40 86 38 94 36 100H66C63 92 61 84 59 74z" fill="#8f7f72"/><path d="M43 86C47 90 53 90 57 86L56.5 92C53 95 47 95 43.5 92z" fill="#f4efe8"/><ellipse cx="25" cy="22" rx="19" ry="10" transform="rotate(-38 25 22)" fill="#a39385"/><ellipse cx="75" cy="22" rx="19" ry="10" transform="rotate(38 75 22)" fill="#a39385"/><ellipse cx="26" cy="22.5" rx="13" ry="5.5" transform="rotate(-38 26 22.5)" fill="#d99a9a"/><ellipse cx="74" cy="22.5" rx="13" ry="5.5" transform="rotate(38 74 22.5)" fill="#d99a9a"/><path d="M50 18C40 18 36 26 37 38C38 52 42 66 45 74C47 79 53 79 55 74C58 66 62 52 63 38C64 26 60 18 50 18z" fill="#a89889"/><path d="M45 66C46 72 47 76 48 77H52C53 76 54 72 55 66C52 68 48 68 45 66z" fill="#7d6d62"/><ellipse cx="50" cy="75" rx="4.5" ry="3" fill="#2a1f1a"/><path d="M42 41L50 47L58 41" stroke="#f4efe8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="42" cy="35" rx="2.6" ry="3" fill="#2a1f1a"/><ellipse cx="58" cy="35" rx="2.6" ry="3" fill="#2a1f1a"/><circle cx="42.8" cy="34" r=".8" fill="#fff"/><circle cx="58.8" cy="34" r=".8" fill="#fff"/></svg><h1>Bonjour Isabelle</h1></div>
+    <div class="hd"><svg class="ani" aria-hidden="true" viewBox="0 0 120 100">
+<defs><clipPath id="kb"><path d="M30 50C30 40 44 36 60 37C74 38 84 40 86 48C88 58 80 64 64 65C46 66 30 62 30 50z"/></clipPath></defs>
+<g stroke="#6f5f55" stroke-width="3.2" stroke-linecap="round"><path d="M38 60L36 92"/><path d="M45 61L46 92"/><path d="M74 60L76 92"/><path d="M80 58L83 92"/></g>
+<path d="M31 46C27 46 25 50 26 54" stroke="#7d6d62" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M30 50C30 40 44 36 60 37C74 38 84 40 86 48C88 58 80 64 64 65C46 66 30 62 30 50z" fill="#9a8274"/>
+<g clip-path="url(#kb)" stroke="#f4efe8" stroke-width="1.6"><path d="M42 36L41 66M49 36L48 66M56 36L55 66M63 36L62 66M70 37L69 66M77 38L76 66"/></g>
+<path d="M78 42C82 34 86 24 89 16L96 18C94 28 90 40 86 50z" fill="#a89889"/>
+<path d="M86 32C88 34 90 34 91 32L90 36C88 37 87 36 86 34z" fill="#f4efe8"/>
+<ellipse cx="87" cy="9" rx="8" ry="3.6" transform="rotate(-50 87 9)" fill="#a39385"/><ellipse cx="87.3" cy="9" rx="5.5" ry="1.9" transform="rotate(-50 87.3 9)" fill="#d99a9a"/>
+<ellipse cx="96" cy="8" rx="8" ry="3.6" transform="rotate(-20 96 8)" fill="#a39385"/><ellipse cx="96.2" cy="8.2" rx="5.5" ry="1.9" transform="rotate(-20 96.2 8.2)" fill="#d99a9a"/>
+<path d="M88 14C90 10 96 10 98 14L106 24C107 27 104 29 101 27L90 21C88 19 87 17 88 14z" fill="#a89889"/>
+<path d="M92 16L97 18" stroke="#f4efe8" stroke-width="1.3" stroke-linecap="round"/>
+<circle cx="94" cy="14.5" r="1.3" fill="#2a1f1a"/><ellipse cx="104.5" cy="25.5" rx="2" ry="1.6" fill="#2a1f1a"/>
+</svg><h1>Bonjour Isabelle</h1></div>
     <p>Shimon knows zero French. You're the teacher and the game master. Make a round below and it shows up on his phone by itself.</p>
     <ol class="steps">
       <li><b class="n">1</b><span>Pick a game and set up a round. It takes a minute.</span></li>
@@ -201,7 +240,20 @@ canvas.pad{width:100%;aspect-ratio:1;background:#fff;border-radius:16px;border:2
 </style>
 <section id="v-him" class="hide">
   <div class="hero">
-    <div class="hd"><svg class="ani" viewBox="0 0 100 100" aria-hidden="true"><circle cx="29" cy="30" r="11" fill="#7a4e2e"/><circle cx="71" cy="30" r="11" fill="#7a4e2e"/><circle cx="30" cy="31" r="5.5" fill="#e7b48a"/><circle cx="70" cy="31" r="5.5" fill="#e7b48a"/><path d="M50 22C30 22 18 36 18 54C18 74 34 88 50 88C66 88 82 74 82 54C82 36 70 22 50 22z" fill="#d6a064"/><path d="M50 22C42 22 38 30 40 40L50 46L60 40C62 30 58 22 50 22z" fill="#c08850"/><path d="M33 50C36 46 42 46 46 50C42 54 37 54 33 50z" fill="#e8c34a"/><path d="M67 50C64 46 58 46 54 50C58 54 63 54 67 50z" fill="#e8c34a"/><ellipse cx="40" cy="50" rx="1.6" ry="3" fill="#2a1a10"/><ellipse cx="60" cy="50" rx="1.6" ry="3" fill="#2a1a10"/><path d="M46 52c0 6-3 9-6 12M54 52c0 6 3 9 6 12" stroke="#6b4426" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="43" cy="69" rx="9" ry="7" fill="#f6ead8"/><ellipse cx="57" cy="69" rx="9" ry="7" fill="#f6ead8"/><path d="M50 77c-6 0-9 4-9 6 4 3 14 3 18 0 0-2-3-6-9-6z" fill="#f6ead8"/><path d="M45 61h10l-5 6z" fill="#d97a74"/></svg><h1>Salut Shimon</h1></div>
+    <div class="hd"><svg class="ani" aria-hidden="true" viewBox="0 0 120 100">
+<path d="M88 48C100 50 104 62 102 74C101 80 106 84 110 80" stroke="#c48a52" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M106.5 82.5C108.5 83 110 81.5 110 80" stroke="#5a3a24" stroke-width="5" fill="none" stroke-linecap="round"/>
+<g stroke="#b47a46" stroke-width="7" stroke-linecap="round"><path d="M40 60L36 88"/><path d="M80 58L86 88"/></g>
+<g stroke="#c98d55" stroke-width="7.5" stroke-linecap="round"><path d="M48 60L50 89"/><path d="M74 58L74 89"/></g>
+<path d="M30 46C30 38 44 36 60 37C76 38 90 40 90 50C90 60 78 62 62 62C46 62 30 56 30 46z" fill="#d39a5f"/>
+<path d="M40 56C50 61 66 62 80 59C70 64 50 64 40 56z" fill="#efd9bb"/>
+<path d="M38 44C35 37 28 33 21 34C16 35 13 38 11 41L6 44C5 47 7 50 10 50C14 53 24 54 38 50z" fill="#d6a064"/>
+<circle cx="24" cy="32.5" r="3.8" fill="#7a4e2e"/><circle cx="24.3" cy="33" r="1.8" fill="#e7b48a"/>
+<path d="M7 47C8 50 12 52 18 52C15 50 11 49 7 47z" fill="#f6ead8"/>
+<ellipse cx="6.5" cy="44.2" rx="1.7" ry="1.4" fill="#b3605a"/>
+<path d="M15 39C16.5 38 18.5 38 20 39C18.5 40.5 16.5 40.5 15 39z" fill="#e8c34a"/><circle cx="17.5" cy="39" r=".9" fill="#2a1a10"/>
+<path d="M15.5 41C14 43 12 44.5 9.5 45.5" stroke="#6b4426" stroke-width="1" fill="none" stroke-linecap="round"/>
+</svg><h1>Salut Shimon</h1></div>
     <p id="himSub">Loading rounds from Isabelle…</p>
   </div>
   <div id="play"></div>
