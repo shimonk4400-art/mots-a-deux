@@ -11,20 +11,13 @@ Links: `…/#isabelle` opens her page, `…/#shimon` opens mine.
 - Style: flat Mediterranean poster. Kudu = Isabelle, cougar = Shimon.
 - One file: `index.html`. No build step.
 
-## Status (Dec 8, 2026)
-Live in preview mode: data saves only on each device until Firebase is connected.
+## Status (Dec 9, 2026)
+Connected to Firebase (project `mots-a-deux`, Realtime Database in Belgium). Data syncs between devices after logging in with the shared game password. Login email in the code is the placeholder `mots@example.com`; the password is known only to us. Database rules allow only that user (path `mots`).
 
 ## Where I stopped / what's next
-1. Set up Firebase myself in my own browser: Realtime Database (Belgium, locked mode), Authentication with Email/Password, add one user (the shared game password is typed only by us), rules locking `mots` to that user's UID.
-2. Give Claude 4 values: database URL, Web API key, login email, UID. Never the password.
-3. Claude fills `DB`, `API_KEY`, `LOGIN_EMAIL` at the top of the script in `index.html` and pushes.
-4. Test on phone and computer, then send Isabelle her link.
-
-Rules to paste in Realtime Database → Rules:
-
-```
-{"rules":{"mots":{".read":"auth.uid === 'PASTE-UID'",".write":"auth.uid === 'PASTE-UID'"}}}
-```
+1. Open the live site on phone and computer, log in, check that a change on one shows on the other.
+2. Send Isabelle `…/mots-a-deux/#isabelle` and the password.
+3. Get one piece of feedback from her (M9 done line).
 
 ## Notes
 - Translation on the live site uses Google Translate's free unofficial endpoint, with MyMemory as fallback. The easy pronunciation only fills in automatically inside Claude; on the site, use "Copy a prompt for Claude".
