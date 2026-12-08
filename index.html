@@ -103,7 +103,7 @@ canvas.pad{width:100%;aspect-ratio:1;background:#fff;border-radius:16px;border:2
   <div class="card hide" id="vCard">
     <span class="kicker">From Shimon</span>
     <h2>He recorded something for you</h2>
-    <p class="mute">In his very best French. Press play.</p>
+    <p class="mute">In his very best French. Listen first, then see what he meant.</p>
     <ul class="list" id="vList"></ul>
   </div>
 
@@ -156,7 +156,27 @@ canvas.pad{width:100%;aspect-ratio:1;background:#fff;border-radius:16px;border:2
 .big{font-size:clamp(36px,10vw,54px);font-weight:800;line-height:1.05;margin:8px 0;overflow-wrap:anywhere}
 .reveal{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg)}
 .empty{text-align:center;padding:26px 10px}.empty .big{font-size:40px}
-.fbq{border-left:4px solid var(--red);padding:4px 12px;margin:8px 0}
+.fbq{border-left:4px solid var(--red);padding:8px 12px;margin:10px 0;background:var(--bg);border-radius:0 12px 12px 0}
+.fbq p{margin:0 0 8px}.fbq .row button{min-height:40px;font-size:14px;padding:4px 12px}
+.fbq.done{opacity:.55;border-left-color:var(--line)}.fbq.done p{text-decoration:line-through}
+.fbq.keep{border-left-color:var(--sun)}.fbq button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vn{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:var(--bg);margin:10px 0}
+.vplay{flex:none;width:72px;height:72px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;position:relative;padding:0}
+.vplay svg{width:30px;height:30px}
+.vplay::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--red);opacity:.5;animation:ring 1.8s ease-out infinite}
+.vn.on .vplay::after{animation:none;opacity:0}
+@keyframes ring{0%{transform:scale(.9);opacity:.6}100%{transform:scale(1.25);opacity:0}}
+.wave{flex:1;display:flex;align-items:center;gap:3px;height:56px}
+.wave i{flex:1;border-radius:3px;background:var(--line);height:var(--h);transform-origin:center;transition:background .15s}
+.wave i.p{background:var(--red)}
+.vn.on .wave i{animation:bounce .9s ease-in-out infinite alternate;animation-delay:calc(var(--d) * -1s)}
+@keyframes bounce{from{transform:scaleY(.45)}to{transform:scaleY(1.15)}}
+.meant{margin-top:4px}.meant summary{cursor:pointer;color:var(--blue);font-weight:500;min-height:44px;display:flex;align-items:center}
+.meant .fr{font-size:22px;font-weight:700;line-height:1.2;margin:4px 0}
+.live{display:flex;align-items:center;gap:3px;height:48px;margin-top:10px}
+.live i{flex:1;border-radius:3px;background:var(--red);height:6px;transition:height .08s}
+#rec.on{background:var(--red);border-color:var(--red);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--red) 25%,transparent)}}
 </style>
 <section id="v-him" class="hide">
   <div class="hero">
@@ -191,6 +211,7 @@ canvas.pad{width:100%;aspect-ratio:1;background:#fff;border-radius:16px;border:2
       <p class="mute" id="phonMsg"></p>
       <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
         <div class="row"><button class="pri" id="rec">● Record</button><span id="recT" class="mute"></span></div>
+        <div class="live hide" id="live"></div>
         <audio id="recA" controls class="hide" style="width:100%;margin-top:10px"></audio>
         <div class="row" style="margin-top:10px"><button class="pri hide" id="sendV">Send to Isabelle</button><button class="hide" id="redo">Record again</button><span class="msg" id="msgV"></span></div>
       </div>
@@ -269,8 +290,16 @@ $("sendD").onclick=async()=>{const w=$("dw").value.trim(),m=$("dm").value.trim()
  const id=newId();try{await put("rounds/"+id,{g:"d",w,m,s:strokes.map(s=>({c:s.c,p:s.p})),t:Date.now()});strokes=[];redraw();$("dw").value="";$("dm").value="";flash("msgD","Sent! He'll see it next time he opens.");refresh()}catch(e){flash("msgD","Couldn't send. Try again.")}};
 $("sendF").onclick=async()=>{const t=$("fb").value.trim();if(!t)return;try{await put("feedback/"+newId(),{t,at:Date.now()});$("fb").value="";flash("msgF","Thank you! He'll see it.")}catch(e){flash("msgF","Couldn't send. Try again.")}};
 function renderVoices(){const vs=Object.entries(DATA.voices).sort((a,b)=>b[1].t-a[1].t).filter(([,v])=>/^data:audio\//.test(v.a||""));$("vCard").classList.toggle("hide",!vs.length);
- $("vList").innerHTML=vs.map(([id,v])=>`<li style="display:block"><b>${esc(v.fr||"(a surprise)")}</b><audio controls preload="none" style="width:100%;margin-top:8px" data-src="${esc(id)}"></audio><details><summary class="mute">What he meant</summary>${esc(v.en)}</details><span class="mute">${new Date(v.t).toLocaleDateString()}</span></li>`).join("");
- $("vList").querySelectorAll("audio").forEach(a=>{a.src=DATA.voices[a.dataset.src].a})}
+ const bars=id=>{let s=0;for(const c of id)s=(s*31+c.charCodeAt(0))%9973;return Array.from({length:28},(_,i)=>{s=(s*73+17)%9973;return `<i style="--h:${20+s%80}%;--d:${(i%7)/7}"></i>`}).join("")};
+ $("vList").innerHTML=vs.map(([id,v])=>`<li style="display:block"><div class="vn" data-v="${esc(id)}"><button class="vplay" aria-label="Play his voice note">${PLAY}</button><div class="wave">${bars(id)}</div></div><details class="meant"><summary>What he meant</summary>${v.fr?`<div class="fr">${esc(v.fr)}</div>`:""}<div>${esc(v.en)}</div></details><span class="mute">${new Date(v.t).toLocaleDateString()}</span></li>`).join("")}
+const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+let vAudio=null,vEl=null;
+function stopV(){if(vAudio){vAudio.pause();vAudio=null}if(vEl){vEl.classList.remove("on");vEl.querySelector(".vplay").innerHTML=PLAY;vEl.querySelectorAll(".wave i").forEach(i=>i.classList.remove("p"));vEl=null}}
+$("vList").addEventListener("click",e=>{const b=e.target.closest(".vplay");if(!b)return;const el=b.closest(".vn");if(vEl===el){stopV();return}stopV();
+ const v=DATA.voices[el.dataset.v];if(!v)return;const a=new Audio(v.a);vAudio=a;vEl=el;el.classList.add("on");b.innerHTML=PAUSE;const is=[...el.querySelectorAll(".wave i")];
+ a.ontimeupdate=()=>{if(isFinite(a.duration)&&a.duration>0){const k=Math.round(a.currentTime/a.duration*is.length);is.forEach((x,i)=>x.classList.toggle("p",i<k))}};
+ a.onended=()=>{stopV();const d=el.parentElement.querySelector(".meant");if(d)d.open=true};
+ a.play().catch(()=>stopV())});
 function renderHer(){renderVoices();const rs=Object.entries(DATA.rounds).sort((a,b)=>b[1].t-a[1].t);
  $("herList").innerHTML=rs.length?rs.map(([id,r])=>{const p=DATA.plays[id];const st=p?`<span class="res ${p.ok?"ok":"no"}">${p.ok?"Got it right":"Guessed “"+esc(p.pick)+"”"}</span>`:`<span class="mute">Not played yet</span>`;
   return `<li><div><b>${esc(r.w)}</b> <span class="mute">${r.g==="d"?"drawing":"bluff"}</span><br>${st}</div>${p?"":`<button class="ghost" data-del="${esc(id)}" aria-label="Delete round">Delete</button>`}</li>`}).join(""):`<li class="mute">No rounds yet. Make your first one above.</li>`}
@@ -285,7 +314,10 @@ function renderHim(){queue=Object.entries(DATA.rounds).filter(([id])=>!DATA.play
  if(!curRound)showRound();
  const played=Object.entries(DATA.rounds).filter(([id])=>DATA.plays[id]).sort((a,b)=>DATA.plays[b[0]].t-DATA.plays[a[0]].t);
  $("wordList").innerHTML=played.length?played.map(([id,r])=>`<li><div><b>${esc(r.w)}</b><br><span class="mute">${esc(r.m)}</span></div><button data-sp="${esc(r.w)}" aria-label="Listen">▶</button></li>`).join(""):`<li class="mute">Words show up here after you play them.</li>`;
- const fb=Object.values(DATA.feedback).sort((a,b)=>b.at-a.at);$("fbCard").classList.toggle("hide",!fb.length);$("fbList").innerHTML=fb.map(f=>`<p class="fbq">${esc(f.t)}</p>`).join("")}
+ const rank={keep:1,undefined:0,done:2};const fb=Object.entries(DATA.feedback).sort((a,b)=>(rank[a[1].s]-rank[b[1].s])||b[1].at-a[1].at);$("fbCard").classList.toggle("hide",!fb.length);
+ $("fbList").innerHTML=fb.map(([id,f])=>`<div class="fbq ${f.s||""}"><p>${esc(f.t)}</p><div class="row"><button data-fb="${esc(id)}" data-s="done" aria-pressed="${f.s==="done"}">✓ Done</button><button data-fb="${esc(id)}" data-s="keep" aria-pressed="${f.s==="keep"}">♥ Keep</button></div></div>`).join("")}
+$("fbList").onclick=async e=>{const b=e.target.closest("[data-fb]");if(!b)return;const id=b.dataset.fb,f=DATA.feedback[id];if(!f)return;const s=f.s===b.dataset.s?null:b.dataset.s;
+ try{await put("feedback/"+id+"/s",s);if(s)f.s=s;else delete f.s;renderHim()}catch(err){}};
 $("wordList").onclick=e=>{const b=e.target.closest("[data-sp]");if(b)speak(b.dataset.sp)};
 function showRound(){const P=$("play");if(!queue.length){curRound=null;P.innerHTML=`<div class="card empty"><div class="big">À bientôt</div><p class="mute">No new rounds. Maybe ask Isabelle for one.</p></div>`;return}
  const [id,r]=queue[0];curRound=id;const opts=optsFor(r);
@@ -323,7 +355,11 @@ $("rec").onclick=async()=>{if(mr&&mr.state==="recording")return stopRec();
   mr=new MediaRecorder(stream,type?{mimeType:type,audioBitsPerSecond:32000}:{});chunks=[];
   mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
   mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(recTimer);recBlob=new Blob(chunks,{type:mr.mimeType||"audio/webm"});$("recA").src=URL.createObjectURL(recBlob);$("recA").classList.remove("hide");$("rec").textContent="● Record";$("rec").classList.add("hide");$("sendV").classList.remove("hide");$("redo").classList.remove("hide");$("recT").textContent=""};
-  mr.start();recStart=Date.now();$("rec").textContent="■ Stop";recTimer=setInterval(()=>{const s=Math.floor((Date.now()-recStart)/1000);$("recT").textContent=`Recording… ${s}s / ${MAXS}s`;if(s>=MAXS)stopRec()},250)}
+  let ac=null,an=null,raf=0;try{ac=new (window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=64;ac.createMediaStreamSource(stream).connect(an)}catch(e){}
+  const L=$("live");L.innerHTML="<i></i>".repeat(24);L.classList.remove("hide");const li=[...L.children],buf=new Uint8Array(32);
+  const tick=()=>{if(an){an.getByteFrequencyData(buf);li.forEach((x,i)=>x.style.height=(6+buf[i+1]/255*42)+"px")}raf=requestAnimationFrame(tick)};tick();
+  const prevStop=mr.onstop;mr.onstop=()=>{cancelAnimationFrame(raf);L.classList.add("hide");$("rec").classList.remove("on");try{ac&&ac.close()}catch(e){}prevStop()};
+  mr.start();recStart=Date.now();$("rec").textContent="■ Stop";$("rec").classList.add("on");recTimer=setInterval(()=>{const s=Math.floor((Date.now()-recStart)/1000);$("recT").textContent=`Recording… ${s}s / ${MAXS}s`;if(s>=MAXS)stopRec()},250)}
  catch(e){$("recT").textContent="The microphone isn't available here. Allow it in the browser, or open the real game link (recording doesn't work inside the Claude preview)."}};
 $("redo").onclick=()=>{recBlob=null;$("recA").classList.add("hide");$("sendV").classList.add("hide");$("redo").classList.add("hide");$("rec").classList.remove("hide")};
 const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
