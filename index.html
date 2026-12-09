@@ -133,6 +133,17 @@ canvas.pad{width:100%;aspect-ratio:1;background:#fff;border-radius:16px;border:2
 .pens{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .pen{width:44px;height:44px;border-radius:50%;padding:0}
 .pen[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.pens .pen{width:38px;height:38px;min-height:38px;border:2px solid rgba(0,0,0,.12)}
+.sizes{display:flex;gap:8px;margin:0 0 10px}
+.sz{width:52px;display:grid;place-items:center;padding:0}.sz i{display:block;border-radius:50%;background:var(--ink)}
+.sz[aria-pressed=true]{background:var(--ink)}.sz[aria-pressed=true] i{background:var(--bg)}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.gal button{padding:0;border-radius:12px;overflow:hidden;background:#fff;min-height:0;display:block}
+.gal canvas{width:100%;aspect-ratio:1;display:block}
+.gal span{display:block;font-size:12px;padding:2px 4px 4px;color:#3b2016;background:#fffaf0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+dialog#big{border:0;border-radius:20px;padding:16px;background:var(--card);color:var(--ink);width:min(520px,94vw)}
+dialog#big::backdrop{background:rgba(0,0,0,.55)}
+.fbq .del{margin-left:auto;color:var(--red)}
 .msg{font-size:14px;font-weight:500;color:var(--ok);min-height:20px}
 .list{list-style:none;padding:0;margin:8px 0}
 .list li{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:center}
@@ -188,10 +199,13 @@ canvas.pad{width:100%;aspect-ratio:1;background:#fff;border-radius:16px;border:2
     <p>Draw something with your finger and write the French word. He watches your drawing appear and picks the word from four French options.</p>
     <canvas class="pad" id="pad" width="600" height="600" aria-label="Drawing area"></canvas>
     <div class="pens" id="pens"></div>
+    <div class="sizes" id="sizes"></div>
     <div class="row"><button id="undo">Undo</button><button id="clear">Clear</button><button class="ghost" id="randW">Give me a word to draw</button></div>
     <div class="field"><label for="dw">French word</label><input id="dw" autocomplete="off" placeholder="escargot"></div>
     <div class="field"><label for="dm">In English</label><input id="dm" autocomplete="off" placeholder="snail"></div>
-    <p class="mute">The game adds three other French words as wrong answers.</p>
+    <p class="mute" style="margin-bottom:2px">Wrong answers he has to pick from <span class="mute">(optional; empty ones are filled by the game)</span></p>
+    <div class="row" style="flex-wrap:nowrap"><input id="dx1" autocomplete="off" placeholder="wrong 1" aria-label="Wrong answer 1"><input id="dx2" autocomplete="off" placeholder="wrong 2" aria-label="Wrong answer 2"><input id="dx3" autocomplete="off" placeholder="wrong 3" aria-label="Wrong answer 3"></div>
+    <div style="height:10px"></div>
     <div class="row"><button class="pri" id="sendD">Send to Shimon</button><span class="msg" id="msgD"></span></div>
   </div>
 
@@ -266,6 +280,13 @@ canvas.pad{width:100%;aspect-ratio:1;background:#fff;border-radius:16px;border:2
     <ul class="list" id="wordList"></ul>
   </div>
 
+  <div class="card hide" id="galCard">
+    <span class="kicker">Gallery</span>
+    <h2>Isabelle's drawings</h2>
+    <p class="mute">Every drawing you've played. Tap one to see it big or save it to your phone.</p>
+    <div class="gal" id="gal"></div>
+  </div>
+
   <div class="card" id="fbCard">
     <span class="kicker">From Isabelle</span>
     <h2>Her notes</h2>
@@ -281,7 +302,7 @@ canvas.pad{width:100%;aspect-ratio:1;background:#fff;border-radius:16px;border:2
     <p class="mute" id="trMsg"></p>
     <div id="trOut" class="reveal hide">
       <div class="field" style="margin-top:0"><label for="frTxt">In French</label><textarea id="frTxt" rows="2"></textarea></div>
-      <div class="field"><label for="sayLike">How to say it</label><textarea id="sayLike" rows="2" placeholder="Empty for now: use the Claude button below"></textarea></div>
+      <div class="field"><label for="sayLike">How to say it</label><textarea id="sayLike" rows="2" placeholder="Fills in by itself"></textarea></div>
       <div class="row"><button id="lis">▶ Listen</button><button id="lisS">▶ Slowly</button><button class="ghost" id="cpPrompt">Copy a prompt for Claude</button></div>
       <p class="mute" id="phonMsg"></p>
       <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
@@ -294,6 +315,8 @@ canvas.pad{width:100%;aspect-ratio:1;background:#fff;border-radius:16px;border:2
   </div>
 </section>
 </div>
+
+<dialog id="big"><canvas class="pad" id="bigC" width="900" height="900" aria-label="Drawing"></canvas><p style="margin:10px 0 4px"><b id="bigW" style="font-size:22px"></b> <span class="mute" id="bigM"></span></p><p class="mute" id="bigD" style="margin:0 0 10px"></p><div class="row"><button class="pri" id="bigSave">Save to phone</button><button id="bigClose">Close</button></div></dialog>
 
 <div id="errBox" style="display:none;margin:16px;padding:14px;border-radius:12px;background:#fde2dd;color:#5a1a10;font:14px/1.4 sans-serif"></div>
 <script>window.addEventListener("unhandledrejection",function(e){var b=document.getElementById("errBox");if(b&&e.reason&&e.reason!=="lock"&&e.reason!==0){b.style.display="block";b.textContent="Something went wrong. Please send Shimon a screenshot of this: "+(e.reason.message||e.reason);}});window.onerror=function(m,s,l,c){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Something went wrong. Please send Shimon a screenshot of this: "+m+" (line "+l+")";}};</script>
@@ -308,7 +331,10 @@ const LOGIN_EMAIL="mots@example.com";
 const BANK=[["pomme","apple"],["pain","bread"],["fromage","cheese"],["gâteau","cake"],["café","coffee"],["frites","fries"],["chocolat","chocolate"],["gaufre","waffle"],["fraise","strawberry"],["banane","banana"],["œuf","egg"],["glace","ice cream"],["croissant","croissant"],["carotte","carrot"],["citron","lemon"],["chat","cat"],["chien","dog"],["oiseau","bird"],["poisson","fish"],["cheval","horse"],["vache","cow"],["cochon","pig"],["lapin","rabbit"],["souris","mouse"],["ours","bear"],["lion","lion"],["singe","monkey"],["papillon","butterfly"],["tortue","turtle"],["escargot","snail"],["abeille","bee"],["canard","duck"],["grenouille","frog"],["soleil","sun"],["lune","moon"],["étoile","star"],["nuage","cloud"],["pluie","rain"],["neige","snow"],["arbre","tree"],["fleur","flower"],["mer","sea"],["montagne","mountain"],["feu","fire"],["arc-en-ciel","rainbow"],["maison","house"],["voiture","car"],["vélo","bike"],["avion","plane"],["bateau","boat"],["livre","book"],["téléphone","phone"],["clé","key"],["lit","bed"],["chaise","chair"],["lunettes","glasses"],["parapluie","umbrella"],["chapeau","hat"],["chaussure","shoe"],["cadeau","gift"],["guitare","guitar"],["ballon","ball"],["cœur","heart"],["main","hand"],["œil","eye"],["bouche","mouth"],["pied","foot"],["bisou","kiss"],["bébé","baby"],["sourire","smile"]];
 const IDEAS=[["librairie","bookshop","library"],["préservatif","condom","jam"],["coin","corner","money"],["blesser","to hurt","to bless"],["raisin","grape","raisin"],["chair","flesh","chair"],["rester","to stay","to rest"],["location","rental","place"],["journée","day","journey"],["pain","bread","pain"]];
 const SILLY=["a very old sock","the noise a door makes","a lazy Sunday","a tiny spoon","a grumpy uncle","second breakfast","wet dog smell","a bad haircut","a small angry cloud","grandma's slippers"];
-const PENS=["#14203d","#e2343c","#1f4fd1","#f2a900","#137a4b"];
+/* keep the first five in this order: older drawings point at them by number */
+const PENS=["#14203d","#e2343c","#1f4fd1","#f2a900","#137a4b","#ff6fae","#8a3ffc","#ff7a1a","#7a4a2a","#4cc3f0","#7ed957","#9aa0a6","#ffffff"];
+const PEN_NAMES=["navy","red","blue","yellow","green","pink","purple","orange","brown","sky blue","light green","grey","white"];
+const SIZES=[2.5,5,11];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -351,20 +377,23 @@ const flash=(id,t)=>{$(id).textContent=t;setTimeout(()=>{if($(id).textContent===
 $("sendB").onclick=async()=>{const w=$("bw").value.trim(),m=$("br").value.trim();if(!w||!m)return flash("msgB","Add the word and its real meaning.");
  const f=[$("bf1").value.trim(),$("bf2").value.trim()].filter(Boolean);const id=newId();
  try{await put("rounds/"+id,{g:"b",w,m,f,t:Date.now()});["bw","br","bf1","bf2"].forEach(i=>$(i).value="");flash("msgB","Sent! He'll see it next time he opens.");refresh()}catch(e){flash("msgB","Couldn't send. Try again.")}};
-let strokes=[],cur=null,pen=0;
-$("pens").innerHTML=PENS.map((c,i)=>`<button class="pen" data-p="${i}" style="background:${c}" aria-label="Colour ${i+1}" aria-pressed="${i===0}"></button>`).join("");
+let strokes=[],cur=null,pen=0,size=1;
+$("pens").innerHTML=PENS.map((c,i)=>`<button class="pen" data-p="${i}" style="background:${c}" aria-label="${PEN_NAMES[i]}" aria-pressed="${i===0}"></button>`).join("");
+$("sizes").innerHTML=SIZES.map((s,i)=>`<button class="sz" data-z="${i}" aria-label="${["Thin","Medium","Thick"][i]} brush" aria-pressed="${i===1}"><i style="width:${[6,11,20][i]}px;height:${[6,11,20][i]}px"></i></button>`).join("");
+$("sizes").onclick=e=>{const b=e.target.closest(".sz");if(!b)return;size=+b.dataset.z;document.querySelectorAll(".sz").forEach(x=>x.setAttribute("aria-pressed",x===b))};
 $("pens").onclick=e=>{const b=e.target.closest(".pen");if(!b)return;pen=+b.dataset.p;document.querySelectorAll(".pen").forEach(x=>x.setAttribute("aria-pressed",x===b))};
 const pad=$("pad"),pctx=pad.getContext("2d");
-function drawStrokes(ctx,ss,S,limit){ctx.fillStyle="#fff";ctx.fillRect(0,0,S,S);ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=S/300*5;let n=0;for(const s of ss){ctx.strokeStyle=PENS[s.c]||PENS[0];ctx.beginPath();for(let i=0;i<s.p.length;i+=2){if(limit!=null&&n>=limit)break;const x=s.p[i]*S/300,y=s.p[i+1]*S/300;i?ctx.lineTo(x,y):ctx.moveTo(x,y);if(s.p.length===2)ctx.lineTo(x+.1,y+.1);n++}ctx.stroke();if(limit!=null&&n>=limit)break}}
+function drawStrokes(ctx,ss,S,limit){ctx.fillStyle="#fff";ctx.fillRect(0,0,S,S);ctx.lineCap="round";ctx.lineJoin="round";let n=0;for(const s of ss){ctx.lineWidth=S/300*(SIZES[s.z==null?1:s.z]||5);ctx.strokeStyle=PENS[s.c]||PENS[0];ctx.beginPath();for(let i=0;i<s.p.length;i+=2){if(limit!=null&&n>=limit)break;const x=s.p[i]*S/300,y=s.p[i+1]*S/300;i?ctx.lineTo(x,y):ctx.moveTo(x,y);if(s.p.length===2)ctx.lineTo(x+.1,y+.1);n++}ctx.stroke();if(limit!=null&&n>=limit)break}}
 const redraw=()=>drawStrokes(pctx,strokes,600);redraw();
 const pt=e=>{const r=pad.getBoundingClientRect();return[Math.round(Math.max(0,Math.min(300,(e.clientX-r.left)/r.width*300))),Math.round(Math.max(0,Math.min(300,(e.clientY-r.top)/r.height*300)))]};
-pad.addEventListener("pointerdown",e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);cur={c:pen,p:pt(e)};strokes.push(cur);redraw()});
+pad.addEventListener("pointerdown",e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);cur={c:pen,z:size,p:pt(e)};strokes.push(cur);redraw()});
 pad.addEventListener("pointermove",e=>{if(!cur)return;const[x,y]=pt(e),l=cur.p.length;if(Math.hypot(x-cur.p[l-2],y-cur.p[l-1])<3)return;cur.p.push(x,y);redraw()});
 const endS=()=>{cur=null};pad.addEventListener("pointerup",endS);pad.addEventListener("pointercancel",endS);
 $("undo").onclick=()=>{strokes.pop();redraw()};$("clear").onclick=()=>{strokes=[];redraw()};
 $("randW").onclick=()=>{const b=BANK[Math.floor(Math.random()*BANK.length)];$("dw").value=b[0];$("dm").value=b[1]};
 $("sendD").onclick=async()=>{const w=$("dw").value.trim(),m=$("dm").value.trim();if(!strokes.length)return flash("msgD","Draw something first.");if(!w)return flash("msgD","Write the French word.");
- const id=newId();try{await put("rounds/"+id,{g:"d",w,m,s:strokes.map(s=>({c:s.c,p:s.p})),t:Date.now()});strokes=[];redraw();$("dw").value="";$("dm").value="";flash("msgD","Sent! He'll see it next time he opens.");refresh()}catch(e){flash("msgD","Couldn't send. Try again.")}};
+ const fx=["dx1","dx2","dx3"].map(i=>$(i).value.trim()).filter(x=>x&&norm(x)!==norm(w));
+ const id=newId();try{await put("rounds/"+id,{g:"d",w,m,f:fx,s:strokes.map(s=>({c:s.c,z:s.z,p:s.p})),t:Date.now()});strokes=[];redraw();["dw","dm","dx1","dx2","dx3"].forEach(i=>$(i).value="");flash("msgD","Sent! He'll see it next time he opens.");refresh()}catch(e){flash("msgD","Couldn't send. Try again.")}};
 $("sendF").onclick=async()=>{const t=$("fb").value.trim();if(!t)return;try{await put("feedback/"+newId(),{t,at:Date.now()});$("fb").value="";flash("msgF","Thank you! He'll see it.")}catch(e){flash("msgF","Couldn't send. Try again.")}};
 function renderVoices(){const vs=Object.entries(DATA.voices).sort((a,b)=>b[1].t-a[1].t).filter(([,v])=>/^data:audio\//.test(v.a||""));$("vCard").classList.toggle("hide",!vs.length);
  const bars=id=>{let s=0;for(const c of id)s=(s*31+c.charCodeAt(0))%9973;return Array.from({length:28},(_,i)=>{s=(s*73+17)%9973;return `<i style="--h:${20+s%80}%;--d:${(i%7)/7}"></i>`}).join("")};
@@ -385,17 +414,32 @@ $("herList").onclick=async e=>{const b=e.target.closest("[data-del]");if(!b)retu
 /* ===== HIM ===== */
 let queue=[],curRound=null;
 function optsFor(r){if(r.g==="b"){const real=r.m;let f=(r.f||[]).slice();if(f.length<2)f.push(shuf(SILLY)[0]);if(f.length<2)f.push(shuf(SILLY)[1]);return shuf([real,...f.slice(0,2)]).map(t=>({t,ok:t===real}))}
- const pool=shuf(BANK.filter(x=>norm(x[0])!==norm(r.w))).slice(0,3);return shuf([{t:r.w,ok:true},...pool.map(x=>({t:x[0],ok:false}))])}
+ const mine=[...new Set((r.f||[]).filter(x=>norm(x)!==norm(r.w)))].slice(0,3);const used=new Set([norm(r.w),...mine.map(norm)]);
+ const pool=shuf(BANK.filter(x=>!used.has(norm(x[0])))).slice(0,3-mine.length).map(x=>x[0]);return shuf([{t:r.w,ok:true},...[...mine,...pool].map(t=>({t,ok:false}))])}
 function renderHim(){queue=Object.entries(DATA.rounds).filter(([id])=>!DATA.plays[id]).sort((a,b)=>a[1].t-b[1].t);
  const n=queue.length;$("himSub").textContent=n?`Isabelle left you ${n} round${n>1?"s":""}. Bonne chance.`:"You're all caught up.";
  if(!curRound)showRound();
  const played=Object.entries(DATA.rounds).filter(([id])=>DATA.plays[id]).sort((a,b)=>DATA.plays[b[0]].t-DATA.plays[a[0]].t);
  $("wordList").innerHTML=played.length?played.map(([id,r])=>`<li><div><b>${esc(r.w)}</b><br><span class="mute">${esc(r.m)}</span></div><button data-sp="${esc(r.w)}" aria-label="Listen">▶</button></li>`).join(""):`<li class="mute">Words show up here after you play them.</li>`;
  const rank={keep:1,undefined:0,done:2};const fb=Object.entries(DATA.feedback).sort((a,b)=>(rank[a[1].s]-rank[b[1].s])||b[1].at-a[1].at);$("fbCard").classList.toggle("hide",!fb.length);
- $("fbList").innerHTML=fb.map(([id,f])=>`<div class="fbq ${f.s||""}"><p>${esc(f.t)}</p><p class="mute" style="margin:-4px 0 8px">${f.at>1e12?new Date(f.at).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}):""}</p><div class="row"><button data-fb="${esc(id)}" data-s="done" aria-pressed="${f.s==="done"}">✓ Done</button><button data-fb="${esc(id)}" data-s="keep" aria-pressed="${f.s==="keep"}">♥ Keep</button></div></div>`).join("")}
-$("fbList").onclick=async e=>{const b=e.target.closest("[data-fb]");if(!b)return;const id=b.dataset.fb,f=DATA.feedback[id];if(!f)return;const s=f.s===b.dataset.s?null:b.dataset.s;
+ $("fbList").innerHTML=fb.map(([id,f])=>`<div class="fbq ${f.s||""}"><p>${esc(f.t)}</p><p class="mute" style="margin:-4px 0 8px">${f.at>1e12?new Date(f.at).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}):""}</p><div class="row"><button data-fb="${esc(id)}" data-s="done" aria-pressed="${f.s==="done"}">✓ Done</button><button data-fb="${esc(id)}" data-s="keep" aria-pressed="${f.s==="keep"}">♥ Keep</button><button class="ghost del" data-fdel="${esc(id)}" aria-label="Delete this note">Delete</button></div></div>`).join("");
+ renderGallery()}
+$("fbList").onclick=async e=>{const d=e.target.closest("[data-fdel]");if(d){if(!confirm("Delete this note for good? Isabelle won't see it either."))return;try{await put("feedback/"+d.dataset.fdel,null);delete DATA.feedback[d.dataset.fdel];renderHim()}catch(err){alert("Couldn't delete. Try again.")}return}
+ const b=e.target.closest("[data-fb]");if(!b)return;const id=b.dataset.fb,f=DATA.feedback[id];if(!f)return;const s=f.s===b.dataset.s?null:b.dataset.s;
  try{await put("feedback/"+id+"/s",s);if(s)f.s=s;else delete f.s;renderHim()}catch(err){}};
 $("wordList").onclick=e=>{const b=e.target.closest("[data-sp]");if(b)speak(b.dataset.sp)};
+function playedDrawings(){return Object.entries(DATA.rounds).filter(([id,r])=>r.g==="d"&&DATA.plays[id]).sort((a,b)=>b[1].t-a[1].t)}
+function renderGallery(){const ds=playedDrawings();$("galCard").classList.toggle("hide",!ds.length);
+ $("gal").innerHTML=ds.map(([id,r])=>`<button data-g="${esc(id)}" aria-label="Drawing of ${esc(r.w)}"><canvas width="240" height="240"></canvas><span>${esc(r.w)}</span></button>`).join("");
+ $("gal").querySelectorAll("button").forEach(b=>{const r=DATA.rounds[b.dataset.g];drawStrokes(b.querySelector("canvas").getContext("2d"),r.s||[],240)})}
+let bigId=null;
+$("gal").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const r=DATA.rounds[b.dataset.g];if(!r)return;bigId=b.dataset.g;drawStrokes($("bigC").getContext("2d"),r.s||[],900);$("bigW").textContent=r.w;$("bigM").textContent=r.m?"= "+r.m:"";$("bigD").textContent="Drawn by Isabelle, "+new Date(r.t).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});const d=$("big");if(d.showModal)d.showModal();else d.setAttribute("open","")};
+$("bigClose").onclick=()=>{const d=$("big");if(d.close)d.close();else d.removeAttribute("open")};
+$("big").addEventListener("click",e=>{if(e.target===$("big"))$("bigClose").click()});
+$("bigSave").onclick=()=>{const r=DATA.rounds[bigId];if(!r)return;const c=$("bigC");const name=("isabelle-"+r.w).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".png";
+ c.toBlob(async blob=>{if(!blob)return;const file=new File([blob],name,{type:"image/png"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:r.w});return}}catch(err){if(err&&err.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)},"image/png")};
 function showRound(){const P=$("play");if(!queue.length){curRound=null;P.innerHTML=`<div class="card empty"><div class="big">À bientôt</div><p class="mute">No new rounds. Maybe ask Isabelle for one.</p></div>`;return}
  const [id,r]=queue[0];curRound=id;const opts=optsFor(r);
  const body=r.g==="b"?`<span class="kicker">Faux ami bluff</span><p class="mute" style="margin:0">What does this really mean?</p><div class="big">${esc(r.w)}</div><button id="sp1">▶ Hear it</button>`
@@ -412,6 +456,130 @@ function showRound(){const P=$("play");if(!queue.length){curRound=null;P.innerHT
   $("nx").onclick=()=>{curRound=null;renderHim()}}}
 
 /* ===== Say it + voice notes ===== */
+/* Built-in French pronunciation guide: rules, no server. Approximate. */
+/* French -> easy English-spelling pronunciation. Rule-based, approximate. */
+const PH=(()=>{
+const DICT={et:"ay",est:"eh",es:"eh",les:"lay",des:"day",mes:"may",tes:"tay",ses:"say",ces:"say",je:"zhuh",tu:"tew",il:"eel",ils:"eel",elle:"el",elles:"el",nous:"noo",vous:"voo",on:"ohn",un:"uhn",une:"ewn",moi:"mwah",toi:"twah",oui:"wee",non:"nohn",suis:"swee",sont:"sohn",ont:"ohn",ai:"ay",as:"ah",a:"ah",à:"ah",au:"oh",aux:"oh",en:"ahn",dans:"dahn",avec:"ah-vek",très:"treh",plus:"plew",tout:"too",tous:"too",toute:"toot",beaucoup:"boh-koo",bien:"byan",rien:"ryan",chez:"shay",pour:"poor",mais:"meh",femme:"fam",monsieur:"muh-syuh",madame:"mah-dahm",fils:"fees",ville:"veel",mille:"meel",fille:"fee-y",aime:"em",aiment:"em",parlent:"parl",sept:"set",huit:"weet",six:"sees",dix:"dees",cinq:"sank",vingt:"van",cent:"sahn",second:"suh-gohn",oeil:"uh-y",œil:"uh-y",yeux:"yuh",hier:"yehr",mer:"mehr",cher:"shehr",chère:"shehr",fier:"fyehr",hiver:"ee-vehr",amour:"ah-moor",jour:"zhoor",soir:"swahr",bonsoir:"bohn-swahr",bonjour:"bohn-zhoor",merci:"mehr-see",quoi:"kwah",qui:"kee",que:"kuh",quand:"kahn",comme:"kom",homme:"om",temps:"tahn",corps:"kor",nez:"nay",ciel:"syel",doux:"doo",douce:"doos",ensemble:"ahn-sahm-bluh",toujours:"too-zhoor",souvent:"soo-vahn",belle:"bel",beau:"boh",gentil:"zhahn-tee",gentille:"zhahn-tee-y",heureux:"uh-ruh",heureuse:"uh-ruhz",coeur:"kuhr",cœur:"kuhr",soeur:"suhr",sœur:"suhr",fleur:"fluhr",bisous:"bee-zoo",bisou:"bee-zoo",ça:"sah",sa:"sah",ta:"tah",ma:"mah",la:"lah",le:"luh",de:"duh",du:"dew",me:"muh",te:"tuh",se:"suh",ne:"nuh",ce:"suh",pas:"pah",y:"ee",o:"oh",eux:"uh",peu:"puh",deux:"duh",trois:"trwah",quatre:"katr",fait:"feh",faire:"fehr",vais:"veh",veux:"vuh",peux:"puh",sais:"seh",tard:"tar",fort:"for",mort:"mor",nuit:"nwee",lui:"lwee",ici:"ee-see",aussi:"oh-see",encore:"ahn-kor",maintenant:"mant-nahn",demain:"duh-man",manger:"mahn-zhay",aujourd:"oh-zhoor-d",hui:"wee",et:"ay"};
+const ELI={j:"zh",l:"l",m:"m",t:"t",s:"s",n:"n",d:"d",c:"s",qu:"k",jusqu:"zhews-k",lorsqu:"lors-k",puisqu:"pwees-k"};
+const V="aàâäeéèêëiîïoôöuùûüyœæ";
+const isV=c=>!!c&&V.includes(c);
+const CLUST=/^(pl|pr|bl|br|tr|dr|kr|gr|fr|vr|kl|gl|fl|sh|zh|ny|.y|.w)$/;
+function toks(w){
+ const out=[];let i=0;const n=w.length;
+ const at=(k)=>w[k]||"",rest=k=>w.slice(k);
+ const pushV=s=>out.push({v:1,s}),pushC=s=>out.push({v:0,s});
+ const endAfter=k=>{const r=w.slice(k);return r===""||/^(s|t|d|x|z|p|ts|ds|ps|e|es)$/.test(r)};
+ while(i<n){
+  const c=w[i],r=rest(i),last=out[out.length-1];
+  // nasals
+  let m;
+  if(m=r.match(/^(ien)(?![aeiouyéèên])/)){pushC("y");pushV("an");i+=3;continue}
+  if(m=r.match(/^(oin)(?![aeiouyéèên])/)){pushV("wan");i+=3;continue}
+  if(m=r.match(/^(ain|aim|ein|eim)(?![aeiouyéèênm])/)){pushV("an");i+=3;continue}
+  if(m=r.match(/^(an|am|en|em)(?![aeiouyéèênm])/)){pushV("ahn");i+=2;continue}
+  if(m=r.match(/^(on|om)(?![aeiouyéèênm])/)){pushV("ohn");i+=2;continue}
+  if(m=r.match(/^(in|im|yn|ym)(?![aeiouyéèênm])/)){pushV("an");i+=2;continue}
+  if(m=r.match(/^(un|um)(?![aeiouyéèênm])/)&&i+2>=n-1){pushV("uhn");i+=2;continue}
+  // vowel groups
+  if(/^(ail|eil|euil|ueil)$/.test(r)){pushV(r[0]==="a"?"ah":r[0]==="e"&&r[1]==="i"?"ay":"uh");pushC("y");i=n;continue}
+  if(r.startsWith("eill")){pushV("ay");i+=4;if(w.slice(i)==="e"||w.slice(i)==="es")i=n;continue}
+  if(r.startsWith("ouill")){pushV("oo");pushC("y");i+=5;if(w.slice(i)==="e"||w.slice(i)==="es")i=n;continue}
+  if(r.startsWith("aill")){pushV("ah");pushC("y");i+=4;if(w.slice(i)==="e"||w.slice(i)==="es")i=n;continue}
+  if(r.startsWith("eau")){pushV("oh");i+=3;continue}
+  if(/^(œu|oeu)/.test(r)){pushV("uh");i+=r[0]==="œ"?2:3;continue}
+  if(r.startsWith("ou")||r.startsWith("où")||r.startsWith("oû")){if(isV(at(i+2))&&at(i+2)!=="e"){pushC("w");i+=2;continue}pushV("oo");i+=2;continue}
+  if(r.startsWith("oi")||r.startsWith("oî")){pushV("wah");i+=2;continue}
+  if(r.startsWith("oy")){pushV("wah");pushC("y");i+=2;continue}
+  if(r.startsWith("ui")&&last&&!last.v){pushV("wee");i+=2;continue}
+  if(r.startsWith("au")){pushV("oh");i+=2;continue}
+  if(/^(ai|aî|ei)/.test(r)){if(r.slice(2).match(/^ll/)){pushV("ah");pushC("y");i+=4;continue}pushV(i+2>=n?"ay":"eh");i+=2;continue}
+  if(/^(eu|eû)/.test(r)){pushV("uh");i+=2;continue}
+  if(r.startsWith("ill")&&i>0){if(last&&last.v){pushC("y")}else{pushV("ee");pushC("y")}i+=3;if(w.slice(i)==="e"||w.slice(i)==="es")i=n;continue}
+  if(c==="œ"){pushV("uh");i++;continue}
+  // single vowels
+  if("aàâä".includes(c)){pushV("ah");i++;continue}
+  if(c==="é"){pushV("ay");i++;continue}
+  if("èêë".includes(c)){pushV("eh");i++;continue}
+  if("iîïy".includes(c)){if(isV(at(i+1))&&i>0&&!/^(e|es|ent)$/.test(w.slice(i+1))){pushC("y")}else pushV("ee");i++;continue}
+  if("oôö".includes(c)){pushV("oh");i++;continue}
+  if("uùûü".includes(c)){pushV("ew");i++;continue}
+  if(c==="e"){
+   const r1=w.slice(i+1);
+   if(/^(r|z)$/.test(r1)&&i>1){pushV("ay");i=n;continue}
+   if(/^(t|ts)$/.test(r1)){pushV("eh");i=n;continue}
+   if(r1===""||r1==="s"){const k=out.length;if(out.filter(t=>t.v).length===0||(k>=2&&!out[k-1].v&&!out[k-2].v&&/^(r|l)$/.test(out[k-1].s)&&/^(p|b|t|d|k|g|f|v)$/.test(out[k-2].s)))pushV("uh");i=n;continue}
+   if(/^x/.test(r1)){pushV("eh");i++;continue}
+   const c1=at(i+1),c2=at(i+2);
+   if(c1&&!isV(c1)&&c2&&!isV(c2)&&!/^(r|l|h)$/.test(c2)){pushV("eh");i++;continue}
+   if(c1&&!isV(c1)&&c2==="")      {pushV("eh");i++;continue}
+   pushV(i===0?"eh":"uh");i++;continue}
+  // consonants
+  if(r.startsWith("tion")){pushC("s");pushC("y");pushV("ohn");i+=4;continue}
+  if(r.startsWith("sch")){pushC("sh");i+=3;continue}
+  if(r.startsWith("ch")){pushC("sh");i+=2;continue}
+  if(r.startsWith("gn")){pushC("ny");i+=2;continue}
+  if(r.startsWith("ph")){pushC("f");i+=2;continue}
+  if(r.startsWith("th")){pushC("t");i+=2;continue}
+  if(r.startsWith("qu")){pushC("k");i+=2;continue}
+  if(r.startsWith("gu")&&/[eiéèêy]/.test(at(i+2))){pushC("g");i+=2;continue}
+  if(r.startsWith("ge")&&/[aoâô]/.test(at(i+2))){pushC("zh");i+=2;continue}
+  if(c==="h"){i++;continue}
+  if(c===at(i+1)&&c!=="c"){ if(c==="s"){pushC("s");i+=2;continue} i++;continue}
+  if(r.startsWith("cc")&&/[eiy]/.test(at(i+2))){pushC("k");pushC("s");i+=2;continue}
+  if(r.startsWith("cc")){i++;continue}
+  // word-final silent consonants
+  if(endAfter(i)&&/[dtsxzpg]/.test(c)&&i>0&&!(i===n-1&&false)){ if(i===n-1||/^(s|ts|ds|ps)$/.test(w.slice(i))){i=n;continue} }
+  if(c==="c"){pushC(/[eiyéèê]/.test(at(i+1))?"s":"k");i++;continue}
+  if(c==="ç"){pushC("s");i++;continue}
+  if(c==="g"){pushC(/[eiyéèê]/.test(at(i+1))?"zh":"g");i++;continue}
+  if(c==="j"){pushC("zh");i++;continue}
+  if(c==="s"){pushC(isV(w[i-1])&&isV(at(i+1))?"z":"s");i++;continue}
+  if(c==="x"){pushC(i===0?"z":"ks");i++;continue}
+  if(c==="w"){pushC("w");i++;continue}
+  if(c==="k"||c==="q"){pushC("k");i++;continue}
+  if(/[a-z]/.test(c)){pushC(c);i++;continue}
+  i++;
+ }
+ return out;
+}
+function syl(ts){
+ const vi=ts.map((t,i)=>t.v?i:-1).filter(i=>i>=0);
+ if(!vi.length)return [ts.map(t=>t.s).join("")];
+ const cut=[0];
+ for(let k=1;k<vi.length;k++){const a=vi[k-1],b=vi[k];const cs=ts.slice(a+1,b).map(t=>t.s);
+  let s;if(cs.length<=1)s=a+1;else{const two=cs.slice(-2).join("");s=CLUST.test(two)||/^(p|b|t|d|k|g|f|v)(r|l)$/.test(two)?b-2:b-1}
+  cut.push(s)}
+ const out=[];for(let k=0;k<cut.length;k++){const seg=ts.slice(cut[k],cut[k+1]);out.push(seg)}
+ return out.map(seg=>{let s="";seg.forEach((t,j)=>{let x=t.s;if(t.v&&x==="eh"&&seg[j+1]&&!seg[j+1].v)x="e";if(t.v&&x==="ah"&&seg[j+1]&&!seg[j+1].v&&seg[j+1].s==="r")x="a";if(t.v&&x==="oh"&&seg[j+1]&&!seg[j+1].v&&seg[j+1].s==="r")x="o";s+=x});return s});
+}
+function word(w){
+ if(DICT[w])return DICT[w].split("-");
+ return syl(toks(w));
+}
+return function(text){
+ const parts=String(text||"").toLowerCase().replace(/[’`]/g,"'").split(/([.,!?;:…]+|\s+)/);
+ const res=[];let pend="";
+ let phrase=[];const flush=(p)=>{if(phrase.length){const lw=phrase[phrase.length-1];let si=lw.length-1;if(si>0&&/^[^aeiouy]+[rl]uh$/.test(lw[si]))si--;lw[si]=lw[si].toUpperCase();res.push(phrase.map(s=>s.join("-")).join(" "))}phrase=[];if(p)res[res.length-1]=(res[res.length-1]||"")+p.trim()};
+ for(const p of parts){
+  if(!p)continue;
+  if(/^\s+$/.test(p))continue;
+  if(/^[.,!?;:…]+$/.test(p)){flush(p);continue}
+  for(const piece of p.split("-")){
+   let w=piece;let pre="";
+   const m=w.match(/^([a-z]+)'(.+)$/);if(m&&ELI[m[1]]!==undefined){pre=ELI[m[1]];w=m[2]}
+   w=w.replace(/[^a-zàâäéèêëîïôöùûüçœæ']/g,"").replace(/'/g,"");if(!w)continue;
+   const s=word(w);if(pre){s[0]=pre+s[0]}
+   phrase.push(s);
+  }
+ }
+ flush("");
+ return res.join(" ").replace(/\s+([,.!?;:…])/g,"$1").replace(/(ee|EE)(y|Y)\b/g,"$1-$2").replace(/(oo|OO|uh|UH)(y|Y)\b/g,"$1-$2").replace(/(ay|AY)(y|Y)\b/g,"$1");
+};
+})();
+
+let sayAuto=true;
+$("sayLike").addEventListener("input",()=>{sayAuto=false});
+$("frTxt").addEventListener("input",()=>{if(sayAuto)$("sayLike").value=PH($("frTxt").value)});
 let sample=null;
 const sP=(window.claude&&typeof window.claude.use==="function")?window.claude.use("sample").then(s=>{sample=s;return s}).catch(()=>null):Promise.resolve(null);
 const PROMPT=t=>`Translate this message from a man to his girlfriend, a native French speaker from Belgium, into natural, warm spoken French. He knows zero French. Then give a pronunciation guide in simple English spelling with stressed syllables in CAPS. Message: "${t}"`;
@@ -420,9 +588,9 @@ $("trBtn").onclick=async()=>{const t=$("en").value.trim();if(!t)return;$("trBtn"
   if(!sample)await Promise.race([sP,new Promise(r=>setTimeout(r,1500))]);
   if(sample){const r=await sample.json(PROMPT(t)+`\nReply as JSON only: {"fr": "...", "say": "..."}`);if(!r||!r.fr)throw 0;$("frTxt").value=r.fr;$("sayLike").value=r.say||"";$("phonMsg").textContent=""}
   else{let fr="";try{const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=fr&dt=t&q="+encodeURIComponent(t));const j=await r.json();fr=(j[0]||[]).map(x=>x[0]).join("")}catch(e){}
-   if(!fr){const r=await fetch("https://api.mymemory.translated.net/get?langpair=en|fr&q="+encodeURIComponent(t));const j=await r.json();fr=j&&j.responseData&&j.responseData.translatedText}if(!fr)throw 0;$("frTxt").value=fr;$("sayLike").value="";$("phonMsg").textContent="For the easy pronunciation, tap 'Copy a prompt for Claude', paste it in the Claude app, and paste the answer here. Or just use Listen."}
+   if(!fr){const r=await fetch("https://api.mymemory.translated.net/get?langpair=en|fr&q="+encodeURIComponent(t));const j=await r.json();fr=j&&j.responseData&&j.responseData.translatedText}if(!fr)throw 0;$("frTxt").value=fr;$("sayLike").value=PH(fr);sayAuto=true;$("phonMsg").textContent="The page writes the pronunciation by rules, so it's close, not perfect. Big letters = say it a bit stronger. Tap Listen to check it."}
   $("trOut").classList.remove("hide");$("trMsg").textContent="Machine translations can be off. Fix the French box if Claude or she suggests better."}
- catch(e){$("trMsg").textContent="Couldn't translate right now. You can type the French yourself below.";$("trOut").classList.remove("hide")}
+ catch(e){$("trMsg").textContent="Couldn't translate right now. Type the French yourself below and the pronunciation fills in.";sayAuto=true;$("trOut").classList.remove("hide")}
  finally{$("trBtn").disabled=false}};
 $("lis").onclick=()=>speak($("frTxt").value);$("lisS").onclick=()=>speak($("frTxt").value,true);
 $("cpPrompt").onclick=async()=>{try{await navigator.clipboard.writeText(PROMPT($("en").value.trim()));$("phonMsg").textContent="Copied. Paste it into Claude."}catch(e){$("phonMsg").textContent="Couldn't copy on this device."}};
