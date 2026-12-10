@@ -150,6 +150,7 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
 .he{font-family:Rubik,system-ui,sans-serif;font-weight:500}.big.he{font-weight:700}
 .tr{font-size:22px;font-weight:500;color:var(--blue);margin:-2px 0 6px}
 .opts button small{display:block;font-size:14px;color:var(--mute);font-weight:400;margin-top:2px}
+.opts button small.mean{color:var(--ink);font-style:italic;font-weight:500}
 .sub{margin:22px 0 4px;font-size:24px}
 .score{font:600 26px/1.1 Caveat,cursive;color:var(--green);margin:4px 0 0}.score:empty{display:none}
 .mk{font-weight:700;margin-right:4px}.mk.ok{color:var(--ok)}.mk.no{color:var(--red)}
@@ -625,6 +626,13 @@ $("bigSave").onclick=()=>{const r=DATA.rounds[bigId];if(!r)return;const c=$("big
  c.toBlob(async blob=>{if(!blob)return;const file=new File([blob],name,{type:"image/png"});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:r.w});return}}catch(err){if(err&&err.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)},"image/png")};
+/* English meaning of a drawing option: word bank first, then Google (fr/iw -> en), then MyMemory. Cached. */
+const mCache={};
+function meanOf(t,he){const k=(he?"he:":"fr:")+t;if(mCache[k])return mCache[k];
+ mCache[k]=(async()=>{let m="";const b=he?HBANK.find(x=>x[0]===t):BANK.find(x=>norm(x[0])===norm(t));if(b)return he?b[2]:b[1];
+  try{const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl="+(he?"iw":"fr")+"&tl=en&dt=t&q="+encodeURIComponent(t));const j=await r.json();m=(j[0]||[]).map(x=>x[0]).join("").trim()}catch(e){}
+  if(!m){try{const r=await fetch("https://api.mymemory.translated.net/get?langpair="+(he?"he":"fr")+"|en&q="+encodeURIComponent(t));const j=await r.json();m=(j&&j.responseData&&j.responseData.translatedText||"").trim()}catch(e){}}
+  if(!m)delete mCache[k];return m})();return mCache[k]}
 /* side "him": he plays her French rounds. side "her": she plays his Hebrew rounds. */
 function showRound(side){const her=side==="her",P=$(her?"herPlay":"play");
  if(her)hqueue=Object.entries(DATA.rounds).filter(([id,r])=>isHe(r)&&!DATA.plays[id]).sort((a,b)=>a[1].t-b[1].t);
@@ -640,9 +648,11 @@ function showRound(side){const her=side==="her",P=$(her?"herPlay":"play");
  P.innerHTML=`<div class="card">${body}<div class="opts" id="${x}op">${opts.map((o,i)=>`<button data-i="${i}">${lbl(o)}</button>`).join("")}</div><span class="msg" id="${x}vmsg"></span><div id="${x}rv"></div></div>`;
  const say=()=>{if(he&&!hasHe()){flash(x+"vmsg","This phone has no Hebrew voice. Use the reading instead.")}speak(r.w,false,lang)};
  if($(x+"sp1"))$(x+"sp1").onclick=say;
+ const means=r.g==="d"?opts.map(o=>o.ok&&r.m?Promise.resolve(r.m):meanOf(o.t,he)):null;
  if(r.g==="d"){const c=$(x+"view").getContext("2d");const total=(r.s||[]).reduce((a,s)=>a+s.p.length/2,0);let k=0,raf;const play=()=>{cancelAnimationFrame(raf);k=0;const step=()=>{k+=Math.max(2,total/90);drawStrokes(c,r.s||[],600,k);if(k<total)raf=requestAnimationFrame(step)};matchMedia("(prefers-reduced-motion:reduce)").matches?drawStrokes(c,r.s||[],600):step()};play();$(x+"replay").onclick=play}
  $(x+"op").onclick=async e=>{const b=e.target.closest("button");if(!b||$(x+"op").dataset.done)return;$(x+"op").dataset.done=1;const o=opts[+b.dataset.i];
   [...$(x+"op").children].forEach((el,i)=>{if(opts[i].ok)el.classList.add("right");else if(el===b)el.classList.add("wrong")});
+  if(means)[...$(x+"op").children].forEach((el,i)=>{const sm=document.createElement("small");sm.className="mean";sm.textContent="…";el.appendChild(sm);means[i].then(m=>{sm.textContent=m?"= "+m:"";if(!m)sm.remove()},()=>sm.remove())});
   speak(r.w,false,lang);const play={pick:o.t,ok:o.ok,t:Date.now()};
   const w=he?`<b class="he" dir="rtl" lang="he">${esc(r.w)}</b> (${esc(r.tr||"")})`:`<b>${esc(r.w)}</b>`;
   $(x+"rv").innerHTML=`<div class="reveal"><b style="color:${o.ok?"var(--ok)":"var(--red)"}">${o.ok?(her?"כל הכבוד! Bravo!":"Bravo!"):"Raté!"}</b> ${w} means <b>${esc(r.m)}</b>. <button class="ghost" id="${x}sp2">▶ again</button></div><div class="row" style="margin-top:10px"><button class="pri" id="${x}nx">${q.length>1?"Next round":"Done"}</button></div>`;
