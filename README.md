@@ -6,6 +6,7 @@ Live: https://shimonk4400-art.github.io/mots-a-deux/ (GitHub Pages from `main`, 
 Links: `…/#isabelle` opens her page, `…/#shimon` opens mine.
 
 ## What's in it
+- Part C (Dec 10, 2026): score + ✓/✗ marks on Shimon's "Words you've played"; Isabelle's "Words you've learned" card (Hebrew rounds played + letter words heard, score line).
 - Part B (Dec 10, 2026): Isabelle's "Say something sweet in Hebrew" box (English → Hebrew via Google `tl=iw`, reading from Google's romanization `dt=rm` run through `frRead`, Hebrew voice, record) → `voices/<id>` with `by:"her"`, shown on Shimon's page (`hvCard`). Letter corner: Shimon picks a letter (or random), adds words with reading, meaning and a recording → `letters/L<i>/words/<id>` (`p:1` once she plays it). Recorders share `makeRec(prefix)`.
 - Hebrew side (M19 part A, Dec 10, 2026): Shimon sets Hebrew Faux ami bluff and Draw it rounds (`l:"he"`, `tr` = reading in French-style spelling, auto-filled from English-letter spelling by `frRead`, editable). Isabelle plays them at the top of her page (`herPlay`), with a Hebrew voice where her phone has one. Shimon sees her answers under "How Isabelle is doing". Banks: `HBANK` (draw words), `HIDEAS` (bluff ideas that sound like French words).
 - Isabelle: Faux ami bluff (real meaning + up to 4 fakes, "Fill the empty ones" button, each idea comes with 3 fakes) and Draw it rounds (13 colours, 3 brush sizes, can write her own 3 wrong answers), sees my answers, plays my voice notes, sends me notes.
@@ -19,6 +20,9 @@ Isabelle's first feedback is in and done (M9 done line met): more colours, brush
 Connected to Firebase (project `mots-a-deux`, Realtime Database in Belgium). Data syncs between devices after logging in with the shared game password. Login email in the code is the placeholder `mots@example.com`; the password is known only to us. Database rules allow only that user (path `mots`).
 
 ## Where I stopped / what's next
+- Dec 10, 2026: Hebrew side parts A, B, C pushed. Not yet tested live: Google EN→HE translation and its romanization (blocked in Claude's sandbox), Hebrew voice on Isabelle's phone, mic on both phones. M19 done line = one full swap on the live site.
+
+Older:
 1. Open the live site on phone and computer, log in, check that a change on one shows on the other.
 2. Send Isabelle `…/mots-a-deux/#isabelle` and the password.
 3. Get one piece of feedback from her (M9 done line).

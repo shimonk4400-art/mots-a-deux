@@ -151,6 +151,8 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
 .tr{font-size:22px;font-weight:500;color:var(--blue);margin:-2px 0 6px}
 .opts button small{display:block;font-size:14px;color:var(--mute);font-weight:400;margin-top:2px}
 .sub{margin:22px 0 4px;font-size:24px}
+.score{font:600 26px/1.1 Caveat,cursive;color:var(--green);margin:4px 0 0}.score:empty{display:none}
+.mk{font-weight:700;margin-right:4px}.mk.ok{color:var(--ok)}.mk.no{color:var(--red)}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin:10px 0}
 .lgrid button{font-size:24px;padding:0;min-height:48px;position:relative}
 .lgrid button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -195,6 +197,13 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
   </div>
 
   <div id="herPlay"></div>
+
+  <div class="card hide" id="hwCard">
+    <span class="kicker">Collected</span>
+    <h2>Words you've learned</h2>
+    <p class="score" id="hwScore"></p>
+    <ul class="list" id="hwList"></ul>
+  </div>
 
   <div class="card hide" id="lCard">
     <span class="kicker">From Shimon</span>
@@ -394,6 +403,7 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
   <div class="card">
     <span class="kicker">Collected</span>
     <h2>Words you've played</h2>
+    <p class="score" id="wScore"></p>
     <ul class="list" id="wordList"></ul>
   </div>
 
@@ -568,7 +578,8 @@ function renderHim(){queue=Object.entries(DATA.rounds).filter(([id,r])=>!isHe(r)
  const n=queue.length;$("himSub").textContent=n?`Isabelle left you ${n} round${n>1?"s":""}. Bonne chance.`:"You're all caught up.";
  if(!curRound)showRound("him");
  const played=Object.entries(DATA.rounds).filter(([id,r])=>!isHe(r)&&DATA.plays[id]).sort((a,b)=>DATA.plays[b[0]].t-DATA.plays[a[0]].t);
- $("wordList").innerHTML=played.length?played.map(([id,r])=>`<li><div><b>${esc(r.w)}</b><br><span class="mute">${esc(r.m)}</span></div><button data-sp="${esc(r.w)}" aria-label="Listen">▶</button></li>`).join(""):`<li class="mute">Words show up here after you play them.</li>`;
+ const right=played.filter(([id])=>DATA.plays[id].ok).length;$("wScore").textContent=played.length?`${right} of ${played.length} right`:"";
+ $("wordList").innerHTML=played.length?played.map(([id,r])=>`<li><div><span class="mk ${DATA.plays[id].ok?"ok":"no"}">${DATA.plays[id].ok?"✓":"✗"}</span><b>${esc(r.w)}</b><br><span class="mute">${esc(r.m)}</span></div><button data-sp="${esc(r.w)}" aria-label="Listen">▶</button></li>`).join(""):`<li class="mute">Words show up here after you play them.</li>`;
  const rank={keep:1,undefined:0,done:2};const fb=Object.entries(DATA.feedback).sort((a,b)=>(rank[a[1].s]-rank[b[1].s])||b[1].at-a[1].at);$("fbCard").classList.toggle("hide",!fb.length);
  $("fbList").innerHTML=fb.map(([id,f])=>`<div class="fbq ${f.s||""}"><p>${esc(f.t)}</p><p class="mute" style="margin:-4px 0 8px">${f.at>1e12?new Date(f.at).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}):""}</p><div class="row"><button data-fb="${esc(id)}" data-s="done" aria-pressed="${f.s==="done"}">✓ Done</button><button data-fb="${esc(id)}" data-s="keep" aria-pressed="${f.s==="keep"}">♥ Keep</button><button class="ghost del" data-fdel="${esc(id)}" aria-label="Delete this note">Delete</button></div></div>`).join("");
  renderGallery();
@@ -853,7 +864,14 @@ $("ladd").onclick=async()=>{if(curL==null)return;const w=$("lw").value.trim(),tr
   await put("letters/L"+curL+"/words/"+id,{w,tr,m,h:rec?1:0,t:Date.now()});await put("letters/L"+curL+"/t",Date.now());
   ["lw","ls","lt","lm"].forEach(i=>$(i).value="");lRec.reset();flash("lmsg",rec?"Added! She'll see it and hear you.":"Added (no recording). Record next time so she hears it.");refresh()}
  catch(err){flash("lmsg","Couldn't add. Try again.")}finally{$("ladd").disabled=false}};
-function renderLettersHer(){const sets=LET.map((x,i)=>[x,i,(DATA.letters["L"+i]||{}).t||0]).filter(([,i])=>lWords(i).length).sort((a,b)=>b[2]-a[2]);
+function renderHerWords(){const pl=Object.entries(DATA.rounds).filter(([id,r])=>isHe(r)&&DATA.plays[id]).sort((a,b)=>DATA.plays[b[0]].t-DATA.plays[a[0]].t);
+ const heard=[];LET.forEach((x,i)=>lWords(i).forEach(([id,w])=>{if(w.p)heard.push(w)}));
+ const right=pl.filter(([id])=>DATA.plays[id].ok).length;$("hwCard").classList.toggle("hide",!pl.length&&!heard.length);
+ $("hwScore").textContent=[pl.length?`${right} of ${pl.length} right`:"",heard.length?`${heard.length} letter word${heard.length>1?"s":""} heard`:""].filter(Boolean).join(" · ");
+ const row=(mk,w,tr,m)=>`<li><div>${mk}<b class="he" dir="rtl" lang="he">${esc(w)}</b> <span class="tr" style="font-size:16px">${esc(tr||"")}</span><br><span class="mute">${esc(m)}</span></div><button data-hsp="${esc(w)}" aria-label="Listen">▶</button></li>`;
+ $("hwList").innerHTML=pl.map(([id,r])=>row(`<span class="mk ${DATA.plays[id].ok?"ok":"no"}">${DATA.plays[id].ok?"✓":"✗"}</span>`,r.w,r.tr,r.m)).join("")+heard.map(w=>row(`<span class="mk ok">♪</span>`,w.w,w.tr,w.m)).join("")}
+$("hwList").onclick=e=>{const b=e.target.closest("[data-hsp]");if(b)speak(b.dataset.hsp,false,"he")};
+function renderLettersHer(){renderHerWords();const sets=LET.map((x,i)=>[x,i,(DATA.letters["L"+i]||{}).t||0]).filter(([,i])=>lWords(i).length).sort((a,b)=>b[2]-a[2]);
  $("lCard").classList.toggle("hide",!sets.length);
  $("lHer").innerHTML=sets.map(([x,i])=>`<div class="lset"><div class="lhead"><span class="lbig he" lang="he">${x[0]}</span><div><b>${esc(x[1])}</b><br><span class="mute">Sounds like: ${esc(x[2])}.${finalNote(x)}</span></div></div><ul class="list">${lWords(i).map(([id,w])=>`<li>${w.h?`<button class="wplay" data-wp="${esc(id)}" data-li="${i}" aria-label="Hear Shimon say it">${PLAY}</button>`:""}<div style="flex:1"><b class="he" dir="rtl" lang="he" style="font-size:22px">${esc(w.w)}</b> <span class="tr" style="font-size:18px">${esc(w.tr)}</span><br><span class="mute">${esc(w.m)}</span></div></li>`).join("")}</ul></div>`).join("")}
 $("lHer").onclick=e=>{const p=e.target.closest("[data-wp]");if(!p)return;const id=p.dataset.wp,li=p.dataset.li;
