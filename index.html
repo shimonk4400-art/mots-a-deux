@@ -178,6 +178,7 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
     <h2>He recorded something for you</h2>
     <p class="mute">In his very best French. Listen first, then see what he meant.</p>
     <ul class="list" id="vList"></ul>
+    <span class="msg" id="msgVP"></span>
   </div>
 
   <div class="card">
@@ -405,7 +406,8 @@ $("vList").addEventListener("click",e=>{const b=e.target.closest(".vplay");if(!b
  const v=DATA.voices[el.dataset.v];if(!v)return;const a=new Audio(v.a);vAudio=a;vEl=el;el.classList.add("on");b.innerHTML=PAUSE;const is=[...el.querySelectorAll(".wave i")];
  a.ontimeupdate=()=>{if(isFinite(a.duration)&&a.duration>0){const k=Math.round(a.currentTime/a.duration*is.length);is.forEach((x,i)=>x.classList.toggle("p",i<k))}};
  a.onended=()=>{stopV();const d=el.parentElement.querySelector(".meant");if(d)d.open=true};
- a.play().catch(()=>stopV())});
+ const fail=()=>{if(vAudio===a){stopV();flash("msgVP","This note won't play on this phone. Tell Shimon.")}};a.onerror=fail;
+ a.play().catch(e=>{if(!e||e.name!=="AbortError")fail()})});
 function renderHer(){renderVoices();const rs=Object.entries(DATA.rounds).sort((a,b)=>b[1].t-a[1].t);
  $("herList").innerHTML=rs.length?rs.map(([id,r])=>{const p=DATA.plays[id];const st=p?`<span class="res ${p.ok?"ok":"no"}">${p.ok?"Got it right":"Guessed “"+esc(p.pick)+"”"}</span>`:`<span class="mute">Not played yet</span>`;
   return `<li><div><b>${esc(r.w)}</b> <span class="mute">${r.g==="d"?"drawing":"bluff"}</span><br>${st}</div>${p?"":`<button class="ghost" data-del="${esc(id)}" aria-label="Delete round">Delete</button>`}</li>`}).join(""):`<li class="mute">No rounds yet. Make your first one above.</li>`}
@@ -608,10 +610,23 @@ $("rec").onclick=async()=>{if(mr&&mr.state==="recording")return stopRec();
   mr.start();recStart=Date.now();$("rec").textContent="■ Stop";$("rec").classList.add("on");recTimer=setInterval(()=>{const s=Math.floor((Date.now()-recStart)/1000);$("recT").textContent=`Recording… ${s}s / ${MAXS}s`;if(s>=MAXS)stopRec()},250)}
  catch(e){$("recT").textContent="The microphone isn't available here. Allow it in the browser, or open the real game link (recording doesn't work inside the Claude preview)."}};
 $("redo").onclick=()=>{recBlob=null;$("recA").classList.add("hide");$("sendV").classList.add("hide");$("redo").classList.add("hide");$("rec").classList.remove("hide")};
+/* Phones record in different formats (Android: WebM, which iPhones often can't play). Convert to WAV, which every phone plays. */
+async function toWav(blob){const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();let src;
+ try{const ab=await blob.arrayBuffer();src=await new Promise((res,rej)=>{const p=ac.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)})}finally{try{ac.close()}catch(e){}}
+ const R=12000,n=Math.max(1,Math.ceil(src.duration*R));const oc=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,n,R);
+ const bs=oc.createBufferSource();bs.buffer=src;bs.connect(oc.destination);bs.start(0);const d=(await oc.startRendering()).getChannelData(0);
+ let pk=0;for(let i=0;i<d.length;i++){const x=Math.abs(d[i]);if(x>pk)pk=x}const g=pk>0.02?Math.min(3,0.9/pk):1;
+ const v=new DataView(new ArrayBuffer(44+d.length*2)),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,"RIFF");v.setUint32(4,36+d.length*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,R,true);v.setUint32(28,R*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,d.length*2,true);
+ for(let i=0;i<d.length;i++){const x=Math.max(-1,Math.min(1,d[i]*g));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}
+ return new Blob([v],{type:"audio/wav"})}
+let fixing=false;
+async function fixOldVoices(){if(fixing||who!=="him")return;fixing=true;try{for(const[id,v]of Object.entries(DATA.voices)){if(!/^data:audio\//.test(v.a||"")||/^data:audio\/wav/.test(v.a))continue;
+ try{const b=await (await fetch(v.a)).blob();const a=await toB64(await toWav(b));await put("voices/"+id+"/a",a);v.a=a}catch(e){}}}finally{fixing=false}}
 const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
-$("sendV").onclick=async()=>{if(!recBlob)return;$("sendV").disabled=true;try{const a=await toB64(recBlob);await put("voices/"+newId(),{fr:$("frTxt").value.trim(),en:$("en").value.trim(),a,t:Date.now()});flash("msgV","Sent! It's waiting for her.");$("redo").click();$("en").value="";$("trOut").classList.add("hide")}catch(e){flash("msgV","Couldn't send. Try again.")}finally{$("sendV").disabled=false}};
+$("sendV").onclick=async()=>{if(!recBlob)return;$("sendV").disabled=true;try{let b=recBlob;try{b=await toWav(recBlob)}catch(e){}const a=await toB64(b);await put("voices/"+newId(),{fr:$("frTxt").value.trim(),en:$("en").value.trim(),a,t:Date.now()});flash("msgV","Sent! It's waiting for her.");$("redo").click();$("en").value="";$("trOut").classList.add("hide")}catch(e){flash("msgV","Couldn't send. Try again.")}finally{$("sendV").disabled=false}};
 
-function render(){if(who==="her")renderHer();if(who==="him")renderHim()}
+function render(){if(who==="her")renderHer();if(who==="him"){renderHim();fixOldVoices()}}
 setInterval(()=>{if(who&&!document.hidden&&!curRound)refresh()},20000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&who&&!curRound)refresh()});
 show();

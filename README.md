@@ -27,3 +27,5 @@ Connected to Firebase (project `mots-a-deux`, Realtime Database in Belgium). Dat
 - Later idea: Gemini through Firebase AI Logic for better pronunciation. Needs AI Logic turned on in the Firebase console first.
 - Drawing strokes store colour `c` (index into PENS; keep the first five in order) and size `z` (0–2; old strokes without it = medium).
 - Microphone recording works on the live site, not inside the Claude preview.
+- Voice notes are converted to WAV (12 kHz mono) before sending, because Android records WebM, which iPhones often can't play. Opening Shimon's page converts any old WebM notes automatically. WAV is ~10x bigger (~25 KB per second), and every note loads on each refresh — if the site gets slow, move audio to Firebase Storage.
+- If a note fails to play, Isabelle sees "This note won't play on this phone" instead of nothing.
