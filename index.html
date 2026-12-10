@@ -180,12 +180,8 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
 <path d="M92 16L97 18" stroke="#f4efe8" stroke-width="1.3" stroke-linecap="round"/>
 <circle cx="94" cy="14.5" r="1.3" fill="#2a1f1a"/><ellipse cx="104.5" cy="25.5" rx="2" ry="1.6" fill="#2a1f1a"/>
 </svg><h1>Bonjour Isabelle</h1></div>
-    <p>Shimon knows zero French, so you're his teacher. And he's yours for Hebrew: his rounds show up right here.</p>
-    <ol class="steps">
-      <li><b class="n">1</b><span>Pick a game and set up a round. It takes a minute.</span></li>
-      <li><b class="n">2</b><span>Shimon opens the page and plays it whenever he wants.</span></li>
-      <li><b class="n">3</b><span>Come back here to see what he guessed.</span></li>
-    </ol>
+    <p>You teach Shimon French, he teaches you Hebrew. His rounds, letters and recordings show up here, and the rounds you make show up on his phone by themselves.</p>
+    <p class="mute" id="herSub" style="margin-top:6px">Loading…</p>
   </div>
 
   <div class="card hide" id="vCard">
@@ -198,13 +194,6 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
 
   <div id="herPlay"></div>
 
-  <div class="card hide" id="hwCard">
-    <span class="kicker">Collected</span>
-    <h2>Words you've learned</h2>
-    <p class="score" id="hwScore"></p>
-    <ul class="list" id="hwList"></ul>
-  </div>
-
   <div class="card hide" id="lCard">
     <span class="kicker">From Shimon</span>
     <h2>Hebrew letters</h2>
@@ -213,8 +202,22 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
     <span class="msg" id="lmsgH"></span>
   </div>
 
+  <div class="card hide" id="hwCard">
+    <span class="kicker">Collected</span>
+    <h2>Words you've learned</h2>
+    <p class="score" id="hwScore"></p>
+    <ul class="list" id="hwList"></ul>
+  </div>
+
+  <div class="card hide" id="hgalCard">
+    <span class="kicker">Gallery</span>
+    <h2>Shimon's drawings</h2>
+    <p class="mute">Every drawing you've played. Tap one to see it big or save it to your phone.</p>
+    <div class="gal" id="hgal"></div>
+  </div>
+
   <div class="card">
-    <span class="kicker">Game 1</span>
+    <span class="kicker">Game 1 · French</span>
     <h2>Faux ami bluff</h2>
     <p>Write a French word with its real meaning and up to four fake ones. He has to guess the real one. Words that look like English but aren't are the most fun.</p>
     <p class="mute" style="margin-bottom:2px">Need an idea? Tap one:</p>
@@ -230,7 +233,7 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
   </div>
 
   <div class="card">
-    <span class="kicker">Game 2</span>
+    <span class="kicker">Game 2 · French</span>
     <h2>Draw it</h2>
     <p>Draw something with your finger and write the French word. He watches your drawing appear and picks the word from four French options.</p>
     <canvas class="pad" id="pad" width="600" height="600" aria-label="Drawing area"></canvas>
@@ -328,7 +331,8 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
 <path d="M15 39C16.5 38 18.5 38 20 39C18.5 40.5 16.5 40.5 15 39z" fill="#e8c34a"/><circle cx="17.5" cy="39" r=".9" fill="#2a1a10"/>
 <path d="M15.5 41C14 43 12 44.5 9.5 45.5" stroke="#6b4426" stroke-width="1" fill="none" stroke-linecap="round"/>
 </svg><h1>Salut Shimon</h1></div>
-    <p id="himSub">Loading rounds from Isabelle…</p>
+    <p>Isabelle teaches you French, you teach her Hebrew. Her rounds and recordings show up here, and what you make shows up on her phone by itself.</p>
+    <p class="mute" id="himSub" style="margin-top:6px">Loading rounds from Isabelle…</p>
   </div>
 
   <div class="card hide" id="hvCard">
@@ -338,15 +342,28 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
     <ul class="list" id="hvList"></ul>
     <span class="msg" id="hmsgVP"></span>
   </div>
+
   <div id="play"></div>
 
   <div class="card">
-    <span class="kicker">Your turn to teach</span>
-    <h2>Hebrew for Isabelle</h2>
-    <p class="mute">Same two games, the other way round. She can't read Hebrew letters, so every word gets a reading she can sound out, written the French way.</p>
+    <span class="kicker">Collected</span>
+    <h2>Words you've learned</h2>
+    <p class="score" id="wScore"></p>
+    <ul class="list" id="wordList"></ul>
+  </div>
 
-    <h3 class="sub">Faux ami bluff</h3>
-    <p class="mute" style="margin:0 0 2px">Hebrew words that sound like French ones are the best. Tap one:</p>
+  <div class="card hide" id="galCard">
+    <span class="kicker">Gallery</span>
+    <h2>Isabelle's drawings</h2>
+    <p class="mute">Every drawing you've played. Tap one to see it big or save it to your phone.</p>
+    <div class="gal" id="gal"></div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">Game 1 · Hebrew</span>
+    <h2>Faux ami bluff</h2>
+    <p>Write a Hebrew word with its real meaning and up to four fake ones. She has to guess the real one. Every word gets a reading she can sound out, written the French way.</p>
+    <p class="mute" style="margin-bottom:2px">Hebrew words that sound like French ones are the best. Tap one:</p>
     <div class="ideas" id="hideas"></div>
     <div class="field"><label for="hbw">Hebrew word</label><input id="hbw" dir="rtl" lang="he" class="he" autocomplete="off" placeholder="לא"></div>
     <div class="field"><label for="hbs">How it sounds, in English letters</label><input id="hbs" autocomplete="off" placeholder="lo"></div>
@@ -356,11 +373,15 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
     <div class="field"><label for="hbf2">Fake meaning 2</label><input id="hbf2" autocomplete="off"></div>
     <div class="field"><label for="hbf3">Fake meaning 3 <span class="mute">(optional)</span></label><input id="hbf3" autocomplete="off"></div>
     <div class="field"><label for="hbf4">Fake meaning 4 <span class="mute">(optional)</span></label><input id="hbf4" autocomplete="off"></div>
-    <div class="row" style="margin-bottom:10px"><button id="hfillB">🎲 Fill the empty ones</button></div>
+    <div class="row" style="margin-bottom:10px"><button id="hfillB">🎲 Fill the empty ones</button><span class="mute">Empty ones are filled by the game anyway (at least 3 choices).</span></div>
     <div class="row"><button class="pri" id="hsendB">Send to Isabelle</button><span class="msg" id="hmsgB"></span></div>
 
-    <h3 class="sub">Draw it</h3>
-    <p class="mute" style="margin:0 0 8px">Draw it and write the Hebrew word. She picks it from four Hebrew words, each with its reading.</p>
+  </div>
+
+  <div class="card">
+    <span class="kicker">Game 2 · Hebrew</span>
+    <h2>Draw it</h2>
+    <p>Draw something with your finger and write the Hebrew word. She watches your drawing appear and picks the word from four Hebrew options, each with its reading.</p>
     <canvas class="pad" id="hpad" width="600" height="600" aria-label="Drawing area"></canvas>
     <div class="pens" id="hpens"></div>
     <div class="sizes" id="hsizes"></div>
@@ -369,6 +390,11 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
     <div class="field"><label for="hds">How it sounds, in English letters</label><input id="hds" autocomplete="off" placeholder="chatul"></div>
     <div class="field"><label for="hdt">How she'll read it <span class="mute">(fills in by itself)</span></label><input id="hdt" autocomplete="off" placeholder="khatoul"></div>
     <div class="field"><label for="hdm">In English</label><input id="hdm" autocomplete="off" placeholder="cat"></div>
+    <p class="mute" style="margin-bottom:2px">Wrong answers she has to pick from <span class="mute">(optional; empty ones are filled by the game)</span></p>
+    <div class="row" style="flex-wrap:nowrap"><input id="hdx1" dir="rtl" lang="he" class="he" autocomplete="off" placeholder="wrong 1" aria-label="Wrong answer 1 in Hebrew"><input id="hdx1s" autocomplete="off" placeholder="sounds like" aria-label="Wrong answer 1, how it sounds"></div>
+    <div class="row" style="flex-wrap:nowrap;margin-top:6px"><input id="hdx2" dir="rtl" lang="he" class="he" autocomplete="off" placeholder="wrong 2" aria-label="Wrong answer 2 in Hebrew"><input id="hdx2s" autocomplete="off" placeholder="sounds like" aria-label="Wrong answer 2, how it sounds"></div>
+    <div class="row" style="flex-wrap:nowrap;margin-top:6px"><input id="hdx3" dir="rtl" lang="he" class="he" autocomplete="off" placeholder="wrong 3" aria-label="Wrong answer 3 in Hebrew"><input id="hdx3s" autocomplete="off" placeholder="sounds like" aria-label="Wrong answer 3, how it sounds"></div>
+    <div style="height:10px"></div>
     <div class="row"><button class="pri" id="hsendD">Send to Isabelle</button><span class="msg" id="hmsgD"></span></div>
   </div>
 
@@ -401,26 +427,6 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
   </div>
 
   <div class="card">
-    <span class="kicker">Collected</span>
-    <h2>Words you've played</h2>
-    <p class="score" id="wScore"></p>
-    <ul class="list" id="wordList"></ul>
-  </div>
-
-  <div class="card hide" id="galCard">
-    <span class="kicker">Gallery</span>
-    <h2>Isabelle's drawings</h2>
-    <p class="mute">Every drawing you've played. Tap one to see it big or save it to your phone.</p>
-    <div class="gal" id="gal"></div>
-  </div>
-
-  <div class="card" id="fbCard">
-    <span class="kicker">From Isabelle</span>
-    <h2>Her notes</h2>
-    <div id="fbList"></div>
-  </div>
-
-  <div class="card">
     <span class="kicker">Voice note for her</span>
     <h2>Say something sweet in French</h2>
     <p class="mute">Write it in English, get the French and how to pronounce it, practise, then record it. She only sees your recording and the French, not the practice.</p>
@@ -439,6 +445,12 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
         <div class="row" style="margin-top:10px"><button class="pri hide" id="sendV">Send to Isabelle</button><button class="hide" id="redo">Record again</button><span class="msg" id="msgV"></span></div>
       </div>
     </div>
+  </div>
+
+  <div class="card" id="fbCard">
+    <span class="kicker">From Isabelle</span>
+    <h2>Her notes</h2>
+    <div id="fbList"></div>
   </div>
 </section>
 </div>
@@ -461,6 +473,13 @@ const BF=["bf1","bf2","bf3","bf4"],HBF=["hbf1","hbf2","hbf3","hbf4"];
 /* Hebrew, with a reading written for a French speaker (ch = sh, kh = raspy r, ou = u, every letter said) */
 const HBANK=[["תפוח","tapouakh","apple"],["לחם","lèkhèm","bread"],["גבינה","gvina","cheese"],["עוגה","ouga","cake"],["קפה","kafé","coffee"],["שוקולד","chokolad","chocolate"],["תות","tout","strawberry"],["בננה","banana","banana"],["ביצה","beïtsa","egg"],["גלידה","glida","ice cream"],["גזר","guézèr","carrot"],["לימון","limon","lemon"],["חתול","khatoul","cat"],["כלב","kèlèv","dog"],["ציפור","tsipor","bird"],["דג","dag","fish"],["סוס","sous","horse"],["פרה","para","cow"],["ארנב","arnav","rabbit"],["עכבר","akhbar","mouse"],["דוב","dov","bear"],["אריה","aryé","lion"],["קוף","kof","monkey"],["פרפר","parpar","butterfly"],["צב","tsav","turtle"],["חילזון","khilazon","snail"],["דבורה","dvora","bee"],["ברווז","barvaz","duck"],["צפרדע","tsfardéa","frog"],["שמש","chèmèch","sun"],["ירח","yarèakh","moon"],["כוכב","kokhav","star"],["ענן","anan","cloud"],["גשם","guéchèm","rain"],["שלג","chèlèg","snow"],["עץ","èts","tree"],["פרח","pérakh","flower"],["ים","yam","sea"],["הר","har","mountain"],["אש","èch","fire"],["קשת","kèchèt","rainbow"],["בית","baït","house"],["מכונית","mékhonit","car"],["אופניים","ofanaïm","bike"],["מטוס","matos","plane"],["סירה","sira","boat"],["ספר","séfèr","book"],["טלפון","téléfon","phone"],["מפתח","maftéakh","key"],["מיטה","mita","bed"],["כיסא","kissé","chair"],["משקפיים","michkafaïm","glasses"],["מטרייה","mitriya","umbrella"],["כובע","kova","hat"],["נעל","naal","shoe"],["מתנה","matana","gift"],["גיטרה","guitara","guitar"],["כדור","kadour","ball"],["לב","lèv","heart"],["יד","yad","hand"],["עין","ayin","eye"],["פה","pé","mouth"],["רגל","règuèl","foot"],["נשיקה","néchika","kiss"],["תינוק","tinok","baby"],["חיוך","khiyoukh","smile"]];
 const HIDEAS=[["לא","lo","no","water","there","the"],["מה","ma","what","my","mom","but"],["מי","mi","who","half","me","honey"],["כיף","kif","fun","I like it","a hookah","a kiss"],["לב","lèv","heart","get up","lip","lion"],["סוף","sof","end","sofa","soft","wise man"],["פה","po","here","skin","pot","a little"],["כן","kèn","yes","when","dog","knows"],["גם","gam","also","musical scale","leg","game"],["דג","dag","fish","dagger","day","dog"]];
+/* Give the translator the speaker and listener, so gendered words come out right, then take the quoted part back out. */
+const unwrapQ=t=>{t=String(t||"").trim();const m=t.match(/^[^"“”«»„״]*["“”«»„״]\s*([\s\S]*?)\s*["“”«»„״]\s*[.!?]?$/);if(m&&m[1])return m[1];const i=t.indexOf(":");return i>=0?t.slice(i+1).replace(/^[\s"“”«»„״]+|[\s"“”«»„״]+$/g,""):t};
+/* She talks to a man: Google's reading often guesses the feminine "you" endings. */
+const MASC_YOU={"אליך":"elèkha","לך":"lèkha","אותך":"otkha","איתך":"itkha","שלך":"chèlkha","ממך":"mimkha","בך":"bekha","עליך":"alèkha","בשבילך":"bichvilkha","ממך":"mimkha"};
+function fixReading(he,rd){const hw=he.split(/\s+/),rw=rd.split(/\s+/);if(hw.length!==rw.length)return rd;
+ return rw.map((r,i)=>{const w=hw[i].replace(/[^\u05d0-\u05ea]/g,""),p=r.match(/[.,!?;:…]+$/);const pre=w.match(/^[ושכ]/)&&MASC_YOU[w.slice(1)]?w[0]:"";const base=MASC_YOU[w]||(pre&&MASC_YOU[w.slice(1)]);
+  if(!base)return r;return (pre?{"ו":"vé","ש":"ché","כ":"ké"}[pre]:"")+base+(p?p[0]:"")}).join(" ")}
 /* Hebrew letters: [letter, name (French-style), sound, end-of-word form] */
 const LET=[["א","alèf","no sound of its own, it carries a vowel"],["ב","bèt","b, or v"],["ג","guimèl","g, always hard"],["ד","dalèt","d"],["ה","hé","a soft h"],["ו","vav","v, or o / ou"],["ז","zayin","z"],["ח","khèt","kh, a raspy French r"],["ט","tèt","t"],["י","youd","y, or i"],["כ","kaf","k, or kh","ך"],["ל","lamèd","l"],["מ","mèm","m","ם"],["נ","noun","n","ן"],["ס","samèkh","s"],["ע","ayin","no sound of its own, like alèf"],["פ","pé","p, or f","ף"],["צ","tsadi","ts","ץ"],["ק","kouf","k"],["ר","rèch","r, just like the French r"],["ש","chin","ch, or s"],["ת","tav","t"]];
 /* English-letter Hebrew ("chatul") -> French-friendly reading ("khatoul"). Approximate; he can fix the box. */
@@ -561,7 +580,8 @@ const vClick=MSG=>e=>{const b=e.target.closest(".vplay");if(!b)return;const el=b
  (async()=>{let src;try{src=await getAudio(id)}catch(e){el.classList.remove("load");if(vAudio===a){stopV();flash(MSG,"Couldn't load the note. Check your connection.")}return}
   el.classList.remove("load");if(vAudio!==a)return;started=true;a.src=src;a.play().catch(e=>{if(!e||e.name!=="AbortError")fail()})})()};
 $("vList").addEventListener("click",vClick("msgVP"));$("hvList").addEventListener("click",vClick("hmsgVP"));
-function renderHer(){renderVoices();renderLettersHer();if(!curH)showRound("her");const rs=Object.entries(DATA.rounds).filter(([,r])=>!isHe(r)).sort((a,b)=>b[1].t-a[1].t);
+function renderHer(){renderVoices();renderLettersHer();if(!curH)showRound("her");renderGallery(true);
+ const hn=Object.entries(DATA.rounds).filter(([id,r])=>isHe(r)&&!DATA.plays[id]).length;$("herSub").textContent=hn?`Shimon left you ${hn} Hebrew round${hn>1?"s":""}. Behatslakha!`:"You're all caught up on his rounds.";const rs=Object.entries(DATA.rounds).filter(([,r])=>!isHe(r)).sort((a,b)=>b[1].t-a[1].t);
  $("herList").innerHTML=rs.length?rs.map(([id,r])=>{const p=DATA.plays[id];const st=p?`<span class="res ${p.ok?"ok":"no"}">${p.ok?"Got it right":"Guessed “"+esc(p.pick)+"”"}</span>`:`<span class="mute">Not played yet</span>`;
   return `<li><div><b>${esc(r.w)}</b> <span class="mute">${r.g==="d"?"drawing":"bluff"}</span><br>${st}</div>${p?"":`<button class="ghost" data-del="${esc(id)}" aria-label="Delete round">Delete</button>`}</li>`}).join(""):`<li class="mute">No rounds yet. Make your first one above.</li>`}
 $("herList").onclick=async e=>{const b=e.target.closest("[data-del]");if(!b)return;try{await put("rounds/"+b.dataset.del,null);refresh()}catch(e){}};
@@ -571,7 +591,8 @@ let queue=[],curRound=null,hqueue=[],curH=null;
 const isHe=r=>r&&r.l==="he";
 const hTr=w=>{const x=HBANK.find(x=>x[0]===w);return x?x[1]:""};
 function optsFor(r){if(r.g==="b"){const real=r.m;let f=(r.f||[]).slice(0,4);const extra=shuf(SILLY).filter(x=>!f.includes(x));while(f.length<2)f.push(extra.shift());return shuf([real,...f]).map(t=>({t,ok:t===real}))}
- if(isHe(r)){const pool=shuf(HBANK.filter(x=>x[0]!==r.w)).slice(0,3).map(x=>({t:x[0],sub:x[1],ok:false}));return shuf([{t:r.w,sub:r.tr,ok:true},...pool])}
+ if(isHe(r)){const mine=(r.f||[]).map((w,i)=>({t:w,sub:(r.ft||[])[i]||hTr(w),ok:false})).filter(o=>o.t&&o.t!==r.w).slice(0,3);const used=new Set([r.w,...mine.map(o=>o.t)]);
+  const pool=[...mine,...shuf(HBANK.filter(x=>!used.has(x[0]))).slice(0,3-mine.length).map(x=>({t:x[0],sub:x[1],ok:false}))];return shuf([{t:r.w,sub:r.tr,ok:true},...pool])}
  const mine=[...new Set((r.f||[]).filter(x=>norm(x)!==norm(r.w)))].slice(0,3);const used=new Set([norm(r.w),...mine.map(norm)]);
  const pool=shuf(BANK.filter(x=>!used.has(norm(x[0])))).slice(0,3-mine.length).map(x=>x[0]);return shuf([{t:r.w,ok:true},...[...mine,...pool].map(t=>({t,ok:false}))])}
 function renderHim(){queue=Object.entries(DATA.rounds).filter(([id,r])=>!isHe(r)&&!DATA.plays[id]).sort((a,b)=>a[1].t-b[1].t);
@@ -591,15 +612,16 @@ $("fbList").onclick=async e=>{const d=e.target.closest("[data-fdel]");if(d){if(!
  const b=e.target.closest("[data-fb]");if(!b)return;const id=b.dataset.fb,f=DATA.feedback[id];if(!f)return;const s=f.s===b.dataset.s?null:b.dataset.s;
  try{await put("feedback/"+id+"/s",s);if(s)f.s=s;else delete f.s;renderHim()}catch(err){}};
 $("wordList").onclick=e=>{const b=e.target.closest("[data-sp]");if(b)speak(b.dataset.sp)};
-function playedDrawings(){return Object.entries(DATA.rounds).filter(([id,r])=>r.g==="d"&&!isHe(r)&&DATA.plays[id]).sort((a,b)=>b[1].t-a[1].t)}
-function renderGallery(){const ds=playedDrawings();$("galCard").classList.toggle("hide",!ds.length);
- $("gal").innerHTML=ds.map(([id,r])=>`<button data-g="${esc(id)}" aria-label="Drawing of ${esc(r.w)}"><canvas width="240" height="240"></canvas><span>${esc(r.w)}</span></button>`).join("");
- $("gal").querySelectorAll("button").forEach(b=>{const r=DATA.rounds[b.dataset.g];drawStrokes(b.querySelector("canvas").getContext("2d"),r.s||[],240)})}
+function playedDrawings(he){return Object.entries(DATA.rounds).filter(([id,r])=>r.g==="d"&&isHe(r)===!!he&&DATA.plays[id]).sort((a,b)=>b[1].t-a[1].t)}
+function renderGallery(he){const G=he?"hgal":"gal",ds=playedDrawings(he);$(G+"Card").classList.toggle("hide",!ds.length);
+ $(G).innerHTML=ds.map(([id,r])=>`<button data-g="${esc(id)}" aria-label="Drawing of ${esc(r.w)}"><canvas width="240" height="240"></canvas><span${isHe(r)?' dir="rtl" lang="he"':""}>${esc(r.w)}</span></button>`).join("");
+ $(G).querySelectorAll("button").forEach(b=>{const r=DATA.rounds[b.dataset.g];drawStrokes(b.querySelector("canvas").getContext("2d"),r.s||[],240)})}
 let bigId=null;
-$("gal").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const r=DATA.rounds[b.dataset.g];if(!r)return;bigId=b.dataset.g;drawStrokes($("bigC").getContext("2d"),r.s||[],900);$("bigW").textContent=r.w;$("bigM").textContent=r.m?"= "+r.m:"";$("bigD").textContent="Drawn by Isabelle, "+new Date(r.t).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});const d=$("big");if(d.showModal)d.showModal();else d.setAttribute("open","")};
+const galClick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const r=DATA.rounds[b.dataset.g];if(!r)return;bigId=b.dataset.g;drawStrokes($("bigC").getContext("2d"),r.s||[],900);$("bigW").textContent=r.w;$("bigW").dir=isHe(r)?"rtl":"auto";$("bigM").textContent=(r.tr?r.tr+" ":"")+(r.m?"= "+r.m:"");$("bigD").textContent="Drawn by "+(isHe(r)?"Shimon":"Isabelle")+", "+new Date(r.t).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});const d=$("big");if(d.showModal)d.showModal();else d.setAttribute("open","")};
+$("gal").onclick=galClick;$("hgal").onclick=galClick;
 $("bigClose").onclick=()=>{const d=$("big");if(d.close)d.close();else d.removeAttribute("open")};
 $("big").addEventListener("click",e=>{if(e.target===$("big"))$("bigClose").click()});
-$("bigSave").onclick=()=>{const r=DATA.rounds[bigId];if(!r)return;const c=$("bigC");const name=("isabelle-"+r.w).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".png";
+$("bigSave").onclick=()=>{const r=DATA.rounds[bigId];if(!r)return;const c=$("bigC");const name=((isHe(r)?"shimon-"+(r.tr||"drawing"):"isabelle-"+r.w)).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".png";
  c.toBlob(async blob=>{if(!blob)return;const file=new File([blob],name,{type:"image/png"});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:r.w});return}}catch(err){if(err&&err.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)},"image/png")};
@@ -607,7 +629,7 @@ $("bigSave").onclick=()=>{const r=DATA.rounds[bigId];if(!r)return;const c=$("big
 function showRound(side){const her=side==="her",P=$(her?"herPlay":"play");
  if(her)hqueue=Object.entries(DATA.rounds).filter(([id,r])=>isHe(r)&&!DATA.plays[id]).sort((a,b)=>a[1].t-b[1].t);
  const q=her?hqueue:queue,setCur=v=>{if(her)curH=v;else curRound=v};
- if(!q.length){setCur(null);P.innerHTML=her?`<div class="card empty"><span class="kicker">From Shimon</span><div class="big">Bientôt</div><p class="mute">No Hebrew rounds waiting. When Shimon sends one, it shows up here.</p></div>`:`<div class="card empty"><div class="big">À bientôt</div><p class="mute">No new rounds. Maybe ask Isabelle for one.</p></div>`;return}
+ if(!q.length){setCur(null);P.innerHTML=her?`<div class="card empty"><span class="kicker">From Shimon</span><div class="big">Bientôt</div><p class="mute">No Hebrew rounds waiting. When Shimon sends one, it shows up here.</p></div>`:`<div class="card empty"><span class="kicker">From Isabelle</span><div class="big">À bientôt</div><p class="mute">No French rounds waiting. When Isabelle sends one, it shows up here.</p></div>`;return}
  const [id,r]=q[0];setCur(id);const opts=optsFor(r),he=isHe(r),lang=he?"he":"fr",x=her?"h":"";
  const word=he?`<div class="big he" dir="rtl" lang="he">${esc(r.w)}</div><div class="tr">${esc(r.tr||"")}</div>`:`<div class="big">${esc(r.w)}</div>`;
  const tip=he?`<p class="mute" style="margin:8px 0 0">Reading tip: say every letter, nothing is silent. <b>kh</b> = a raspy French r, <b>ch</b> = ch, <b>-an</b>/<b>-on</b> are not nasal.</p>`:"";
@@ -641,7 +663,8 @@ const hPad=makePad("h");
 $("hrandW").onclick=()=>{const b=HBANK[Math.floor(Math.random()*HBANK.length)];$("hdw").value=b[0];$("hds").value="";$("hdt").value=b[1];$("hdm").value=b[2]};
 $("hdw").addEventListener("input",()=>{const t=hTr($("hdw").value.trim());if(t&&!$("hds").value){$("hdt").value=t}});
 $("hsendD").onclick=async()=>{const w=$("hdw").value.trim(),tr=$("hdt").value.trim(),m=$("hdm").value.trim();if(!hPad.n)return flash("hmsgD","Draw something first.");if(!w)return flash("hmsgD","Write the Hebrew word.");if(!tr)return flash("hmsgD","Add how it sounds, so she can read it.");
- try{await put("rounds/"+newId(),{g:"d",l:"he",w,tr,m,s:hPad.data(),t:Date.now()});hPad.reset();["hdw","hds","hdt","hdm"].forEach(i=>$(i).value="");flash("hmsgD","Sent! She'll see it next time she opens.");refresh()}catch(e){flash("hmsgD","Couldn't send. Try again.")}};
+ const fx=[],ft=[];[1,2,3].forEach(i=>{const x=$("hdx"+i).value.trim();if(!x||x===w)return;fx.push(x);ft.push(frRead($("hdx"+i+"s").value)||hTr(x))});
+ try{await put("rounds/"+newId(),{g:"d",l:"he",w,tr,m,f:fx,ft,s:hPad.data(),t:Date.now()});hPad.reset();["hdw","hds","hdt","hdm","hdx1","hdx2","hdx3","hdx1s","hdx2s","hdx3s"].forEach(i=>$(i).value="");flash("hmsgD","Sent! She'll see it next time she opens.");refresh()}catch(e){flash("hmsgD","Couldn't send. Try again.")}};
 
 /* ===== Say it + voice notes ===== */
 /* Built-in French pronunciation guide: rules, no server. Approximate. */
@@ -775,7 +798,7 @@ $("trBtn").onclick=async()=>{const t=$("en").value.trim();if(!t)return;$("trBtn"
  try{
   if(!sample)await Promise.race([sP,new Promise(r=>setTimeout(r,1500))]);
   if(sample){const r=await sample.json(PROMPT(t)+`\nReply as JSON only: {"fr": "...", "say": "..."}`);if(!r||!r.fr)throw 0;$("frTxt").value=r.fr;$("sayLike").value=r.say||"";$("phonMsg").textContent=""}
-  else{let fr="";try{const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=fr&dt=t&q="+encodeURIComponent(t));const j=await r.json();fr=(j[0]||[]).map(x=>x[0]).join("")}catch(e){}
+  else{let fr="";try{const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=fr&dt=t&q="+encodeURIComponent('He said to her: "'+t+'"'));const j=await r.json();fr=unwrapQ((j[0]||[]).map(x=>x[0]).join(""))}catch(e){}
    if(!fr){const r=await fetch("https://api.mymemory.translated.net/get?langpair=en|fr&q="+encodeURIComponent(t));const j=await r.json();fr=j&&j.responseData&&j.responseData.translatedText}if(!fr)throw 0;$("frTxt").value=fr;$("sayLike").value=PH(fr);sayAuto=true;$("phonMsg").textContent="The page writes the pronunciation by rules, so it's close, not perfect. Big letters = say it a bit stronger. Tap Listen to check it."}
   $("trOut").classList.remove("hide");$("trMsg").textContent="Machine translations can be off. Fix the French box if Claude or she suggests better."}
  catch(e){$("trMsg").textContent="Couldn't translate right now. Type the French yourself below and the pronunciation fills in.";sayAuto=true;$("trOut").classList.remove("hide")}
@@ -823,9 +846,9 @@ const XPROMPT=t=>`Translate this message from a woman to her boyfriend, a native
 const cleanRom=t=>String(t||"").replace(/[ẖḥḤẖ]/g,"kh").replace(/[ẕṣ]/g,"ts").replace(/[ʼʻ’‘`ʾʿ']/g,"").normalize("NFD").replace(/[̀-ͯ]/g,"");
 $("xtrBtn").onclick=async()=>{const t=$("xen").value.trim();if(!t)return;$("xtrBtn").disabled=true;$("xtrMsg").textContent="Translating…";
  try{let he="",rom="";
-  try{const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=iw&dt=t&dt=rm&q="+encodeURIComponent(t));const j=await r.json();const rows=j[0]||[];he=rows.filter(x=>x[0]!=null).map(x=>x[0]).join("");const rm=rows.find(x=>x[0]==null&&x[2]);rom=rm?rm[2]:""}catch(e){}
+  try{const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=iw&dt=t&dt=rm&q="+encodeURIComponent('She said to him: "'+t+'"'));const j=await r.json();const rows=j[0]||[];he=unwrapQ(rows.filter(x=>x[0]!=null).map(x=>x[0]).join(""));const rm=rows.find(x=>x[0]==null&&x[2]);rom=rm?unwrapQ(rm[2]):""}catch(e){}
   if(!he){const r=await fetch("https://api.mymemory.translated.net/get?langpair=en|he&q="+encodeURIComponent(t));const j=await r.json();he=j&&j.responseData&&j.responseData.translatedText}
-  if(!he)throw 0;$("xheTxt").value=he;$("xsay").value=rom?frRead(cleanRom(rom)):"";xAuto=true;
+  if(!he)throw 0;$("xheTxt").value=he;$("xsay").value=rom?fixReading(he,frRead(cleanRom(rom))):"";xAuto=true;
   $("xphonMsg").textContent=rom?"The reading is worked out by machine, so it's close, not perfect. Tap Listen to check it, or ask Shimon.":"Couldn't work out the reading by itself. Tap Listen, or use the Claude prompt, or ask Shimon.";
   $("xtrOut").classList.remove("hide");$("xtrMsg").textContent="Machine translations can be off. Fix the Hebrew box if Shimon suggests better."}
  catch(e){$("xtrMsg").textContent="Couldn't translate right now. Try again in a bit, or use the Claude prompt.";$("xtrOut").classList.remove("hide")}
