@@ -242,6 +242,7 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
 .vplay svg{width:30px;height:30px}
 .vplay::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--pink);opacity:.5;animation:ring 1.8s ease-out infinite}
 .vn.on .vplay::after{animation:none;opacity:0}
+.vn.load .vplay{opacity:.55}.vn.load .wave i{animation:none}
 @keyframes ring{0%{transform:scale(.9);opacity:.6}100%{transform:scale(1.25);opacity:0}}
 .wave{flex:1;display:flex;align-items:center;gap:3px;height:56px}
 .wave i{flex:1;border-radius:3px;background:var(--line);height:var(--h);transform-origin:center;transition:background .15s}
@@ -353,7 +354,13 @@ async function token(){if(!tok)throw "lock";if(Date.now()<tok.exp-60000)return t
  const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+API_KEY,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(tok.rf)});
  if(!r.ok){tok=null;ls.set("tok",null);throw "lock"}const j=await r.json();tok={id:j.id_token,rf:j.refresh_token,exp:Date.now()+(+j.expires_in)*1000};ls.set("tok",tok);return tok.id}
 const authQ=async()=>"?auth="+encodeURIComponent(await token());
-async function getAll(){if(!live)return demo.load();const r=await fetch(base+".json"+await authQ());if(r.status===401){tok=null;ls.set("tok",null);throw "lock"}if(!r.ok)throw 0;return (await r.json())||{}}
+/* Load only the light parts. Recordings live under audio/ and are fetched one at a time, when she taps play. */
+const PARTS=["rounds","plays","feedback","voices"];
+async function getPart(k,q){const r=await fetch(base+"/"+k+".json"+q);if(r.status===401){tok=null;ls.set("tok",null);throw "lock"}if(!r.ok)throw 0;return await r.json()}
+async function getAll(){if(!live)return demo.load();const q=await authQ();const vals=await Promise.all(PARTS.map(k=>getPart(k,q)));const d={};PARTS.forEach((k,i)=>d[k]=vals[i]);return d}
+const audioCache={};
+async function getAudio(id){const v=DATA.voices[id];if(v&&v.a)return v.a;if(audioCache[id])return audioCache[id];
+ const a=live?await getPart("audio/"+id,await authQ()):((demo.load().audio||{})[id]);if(!a)throw 0;audioCache[id]=a;return a}
 async function put(path,val){if(!live){const d=demo.load();const p=path.split("/");let o=d;for(let i=0;i<p.length-1;i++)o=o[p[i]]=o[p[i]]||{};if(val===null)delete o[p[p.length-1]];else o[p[p.length-1]]=val;demo.save(d);return}
  const r=await fetch(base+"/"+path+".json"+await authQ(),{method:val===null?"DELETE":"PUT",body:val===null?undefined:JSON.stringify(val)});if(!r.ok)throw 0}
 let DATA={rounds:{},plays:{},feedback:{},voices:{}};
@@ -396,18 +403,21 @@ $("sendD").onclick=async()=>{const w=$("dw").value.trim(),m=$("dm").value.trim()
  const fx=["dx1","dx2","dx3"].map(i=>$(i).value.trim()).filter(x=>x&&norm(x)!==norm(w));
  const id=newId();try{await put("rounds/"+id,{g:"d",w,m,f:fx,s:strokes.map(s=>({c:s.c,z:s.z,p:s.p})),t:Date.now()});strokes=[];redraw();["dw","dm","dx1","dx2","dx3"].forEach(i=>$(i).value="");flash("msgD","Sent! He'll see it next time he opens.");refresh()}catch(e){flash("msgD","Couldn't send. Try again.")}};
 $("sendF").onclick=async()=>{const t=$("fb").value.trim();if(!t)return;try{await put("feedback/"+newId(),{t,at:Date.now()});$("fb").value="";flash("msgF","Thank you! He'll see it.")}catch(e){flash("msgF","Couldn't send. Try again.")}};
-function renderVoices(){const vs=Object.entries(DATA.voices).sort((a,b)=>b[1].t-a[1].t).filter(([,v])=>/^data:audio\//.test(v.a||""));$("vCard").classList.toggle("hide",!vs.length);
+function renderVoices(){const vs=Object.entries(DATA.voices).sort((a,b)=>b[1].t-a[1].t).filter(([,v])=>v.h||/^data:audio\//.test(v.a||""));$("vCard").classList.toggle("hide",!vs.length);
  const bars=id=>{let s=0;for(const c of id)s=(s*31+c.charCodeAt(0))%9973;return Array.from({length:28},(_,i)=>{s=(s*73+17)%9973;return `<i style="--h:${20+s%80}%;--d:${(i%7)/7}"></i>`}).join("")};
  $("vList").innerHTML=vs.map(([id,v])=>`<li style="display:block"><div class="vn" data-v="${esc(id)}"><button class="vplay" aria-label="Play his voice note">${PLAY}</button><div class="wave">${bars(id)}</div></div><details class="meant"><summary>What he meant</summary>${v.fr?`<div class="fr">${esc(v.fr)}</div>`:""}<div>${esc(v.en)}</div></details><span class="mute">${new Date(v.t).toLocaleDateString()}</span></li>`).join("")}
+const SILENT='data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQQAAAAAAAAA';
 const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
 let vAudio=null,vEl=null;
-function stopV(){if(vAudio){vAudio.pause();vAudio=null}if(vEl){vEl.classList.remove("on");vEl.querySelector(".vplay").innerHTML=PLAY;vEl.querySelectorAll(".wave i").forEach(i=>i.classList.remove("p"));vEl=null}}
+function stopV(){if(vAudio){vAudio.pause();vAudio=null}if(vEl){vEl.classList.remove("on","load");vEl.querySelector(".vplay").innerHTML=PLAY;vEl.querySelectorAll(".wave i").forEach(i=>i.classList.remove("p"));vEl=null}}
 $("vList").addEventListener("click",e=>{const b=e.target.closest(".vplay");if(!b)return;const el=b.closest(".vn");if(vEl===el){stopV();return}stopV();
- const v=DATA.voices[el.dataset.v];if(!v)return;const a=new Audio(v.a);vAudio=a;vEl=el;el.classList.add("on");b.innerHTML=PAUSE;const is=[...el.querySelectorAll(".wave i")];
+ const id=el.dataset.v,v=DATA.voices[id];if(!v)return;const a=new Audio();vAudio=a;vEl=el;el.classList.add("on");b.innerHTML=PAUSE;
+ const ready=v.a||audioCache[id];if(!ready){el.classList.add("load");a.src=SILENT;a.play().catch(()=>{})} /* tapping "unlocks" sound on iPhone before the download finishes */const is=[...el.querySelectorAll(".wave i")];
  a.ontimeupdate=()=>{if(isFinite(a.duration)&&a.duration>0){const k=Math.round(a.currentTime/a.duration*is.length);is.forEach((x,i)=>x.classList.toggle("p",i<k))}};
  a.onended=()=>{stopV();const d=el.parentElement.querySelector(".meant");if(d)d.open=true};
- const fail=()=>{if(vAudio===a){stopV();flash("msgVP","This note won't play on this phone. Tell Shimon.")}};a.onerror=fail;
- a.play().catch(e=>{if(!e||e.name!=="AbortError")fail()})});
+ let started=false;const fail=()=>{if(vAudio===a&&started){stopV();flash("msgVP","This note won't play on this phone. Tell Shimon.")}};a.onerror=fail;
+ (async()=>{let src;try{src=await getAudio(id)}catch(e){el.classList.remove("load");if(vAudio===a){stopV();flash("msgVP","Couldn't load the note. Check your connection.")}return}
+  el.classList.remove("load");if(vAudio!==a)return;started=true;a.src=src;a.play().catch(e=>{if(!e||e.name!=="AbortError")fail()})})()});
 function renderHer(){renderVoices();const rs=Object.entries(DATA.rounds).sort((a,b)=>b[1].t-a[1].t);
  $("herList").innerHTML=rs.length?rs.map(([id,r])=>{const p=DATA.plays[id];const st=p?`<span class="res ${p.ok?"ok":"no"}">${p.ok?"Got it right":"Guessed “"+esc(p.pick)+"”"}</span>`:`<span class="mute">Not played yet</span>`;
   return `<li><div><b>${esc(r.w)}</b> <span class="mute">${r.g==="d"?"drawing":"bluff"}</span><br>${st}</div>${p?"":`<button class="ghost" data-del="${esc(id)}" aria-label="Delete round">Delete</button>`}</li>`}).join(""):`<li class="mute">No rounds yet. Make your first one above.</li>`}
@@ -621,10 +631,11 @@ async function toWav(blob){const AC=window.AudioContext||window.webkitAudioConte
  for(let i=0;i<d.length;i++){const x=Math.max(-1,Math.min(1,d[i]*g));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}
  return new Blob([v],{type:"audio/wav"})}
 let fixing=false;
-async function fixOldVoices(){if(fixing||who!=="him")return;fixing=true;try{for(const[id,v]of Object.entries(DATA.voices)){if(!/^data:audio\//.test(v.a||"")||/^data:audio\/wav/.test(v.a))continue;
- try{const b=await (await fetch(v.a)).blob();const a=await toB64(await toWav(b));await put("voices/"+id+"/a",a);v.a=a}catch(e){}}}finally{fixing=false}}
+async function fixOldVoices(){if(fixing||who!=="him")return;fixing=true;try{for(const[id,v]of Object.entries(DATA.voices)){if(!/^data:audio\//.test(v.a||""))continue;
+ try{let a=v.a;if(!/^data:audio\/wav/.test(a)){const b=await (await fetch(a)).blob();a=await toB64(await toWav(b))}
+  await put("audio/"+id,a);await put("voices/"+id+"/h",1);await put("voices/"+id+"/a",null);audioCache[id]=a;v.h=1;delete v.a}catch(e){}}}finally{fixing=false}}
 const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
-$("sendV").onclick=async()=>{if(!recBlob)return;$("sendV").disabled=true;try{let b=recBlob;try{b=await toWav(recBlob)}catch(e){}const a=await toB64(b);await put("voices/"+newId(),{fr:$("frTxt").value.trim(),en:$("en").value.trim(),a,t:Date.now()});flash("msgV","Sent! It's waiting for her.");$("redo").click();$("en").value="";$("trOut").classList.add("hide")}catch(e){flash("msgV","Couldn't send. Try again.")}finally{$("sendV").disabled=false}};
+$("sendV").onclick=async()=>{if(!recBlob)return;$("sendV").disabled=true;try{let b=recBlob;try{b=await toWav(recBlob)}catch(e){}const a=await toB64(b);const id=newId();await put("audio/"+id,a);await put("voices/"+id,{fr:$("frTxt").value.trim(),en:$("en").value.trim(),h:1,t:Date.now()});flash("msgV","Sent! It's waiting for her.");$("redo").click();$("en").value="";$("trOut").classList.add("hide")}catch(e){flash("msgV","Couldn't send. Try again.")}finally{$("sendV").disabled=false}};
 
 function render(){if(who==="her")renderHer();if(who==="him"){renderHim();fixOldVoices()}}
 setInterval(()=>{if(who&&!document.hidden&&!curRound)refresh()},20000);
