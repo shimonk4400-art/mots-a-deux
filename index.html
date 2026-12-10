@@ -83,7 +83,7 @@ input,textarea{width:100%;font-size:16px;padding:12px;border-radius:12px;border:
 
 <section id="v-who" class="who hide">
   <h1>Who's playing?</h1>
-  <p>A little French game for two. One sets the rounds, the other guesses.</p>
+  <p>A little word game for two. She teaches French, he teaches Hebrew, and you guess each other's rounds.</p>
   <div class="pick">
     <button class="her" data-who="her"><svg class="ani" aria-hidden="true" viewBox="0 0 120 100">
 <defs><clipPath id="kb"><path d="M30 50C30 40 44 36 60 37C74 38 84 40 86 48C88 58 80 64 64 65C46 66 30 62 30 50z"/></clipPath></defs>
@@ -98,7 +98,7 @@ input,textarea{width:100%;font-size:16px;padding:12px;border-radius:12px;border:
 <path d="M88 14C90 10 96 10 98 14L106 24C107 27 104 29 101 27L90 21C88 19 87 17 88 14z" fill="#a89889"/>
 <path d="M92 16L97 18" stroke="#f4efe8" stroke-width="1.3" stroke-linecap="round"/>
 <circle cx="94" cy="14.5" r="1.3" fill="#2a1f1a"/><ellipse cx="104.5" cy="25.5" rx="2" ry="1.6" fill="#2a1f1a"/>
-</svg>Isabelle<small>sets the rounds</small></button>
+</svg>Isabelle<small>teaches French</small></button>
     <button class="him" data-who="him"><svg class="ani" aria-hidden="true" viewBox="0 0 120 100">
 <path d="M88 48C100 50 104 62 102 74C101 80 106 84 110 80" stroke="#c48a52" stroke-width="5" fill="none" stroke-linecap="round"/>
 <path d="M106.5 82.5C108.5 83 110 81.5 110 80" stroke="#5a3a24" stroke-width="5" fill="none" stroke-linecap="round"/>
@@ -112,7 +112,7 @@ input,textarea{width:100%;font-size:16px;padding:12px;border-radius:12px;border:
 <ellipse cx="6.5" cy="44.2" rx="1.7" ry="1.4" fill="#b3605a"/>
 <path d="M15 39C16.5 38 18.5 38 20 39C18.5 40.5 16.5 40.5 15 39z" fill="#e8c34a"/><circle cx="17.5" cy="39" r=".9" fill="#2a1a10"/>
 <path d="M15.5 41C14 43 12 44.5 9.5 45.5" stroke="#6b4426" stroke-width="1" fill="none" stroke-linecap="round"/>
-</svg>Shimon<small>guesses</small></button>
+</svg>Shimon<small>teaches Hebrew</small></button>
   </div>
 </section>
 
@@ -147,6 +147,10 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
 .msg{font-size:14px;font-weight:500;color:var(--ok);min-height:20px}
 .list{list-style:none;padding:0;margin:8px 0}
 .list li{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:center}
+.he{font-family:Rubik,system-ui,sans-serif;font-weight:500}.big.he{font-weight:700}
+.tr{font-size:22px;font-weight:500;color:var(--blue);margin:-2px 0 6px}
+.opts button small{display:block;font-size:14px;color:var(--mute);font-weight:400;margin-top:2px}
+.sub{margin:22px 0 4px;font-size:24px}
 .res{font-size:14px}.res.ok{color:var(--ok)}.res.no{color:var(--red)}
 </style>
 <section id="v-her" class="hide">
@@ -165,7 +169,7 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
 <path d="M92 16L97 18" stroke="#f4efe8" stroke-width="1.3" stroke-linecap="round"/>
 <circle cx="94" cy="14.5" r="1.3" fill="#2a1f1a"/><ellipse cx="104.5" cy="25.5" rx="2" ry="1.6" fill="#2a1f1a"/>
 </svg><h1>Bonjour Isabelle</h1></div>
-    <p>Shimon knows zero French. You're the teacher and the game master. Make a round below and it shows up on his phone by itself.</p>
+    <p>Shimon knows zero French, so you're his teacher. And he's yours for Hebrew: his rounds show up right here.</p>
     <ol class="steps">
       <li><b class="n">1</b><span>Pick a game and set up a round. It takes a minute.</span></li>
       <li><b class="n">2</b><span>Shimon opens the page and plays it whenever he wants.</span></li>
@@ -180,6 +184,8 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
     <ul class="list" id="vList"></ul>
     <span class="msg" id="msgVP"></span>
   </div>
+
+  <div id="herPlay"></div>
 
   <div class="card">
     <span class="kicker">Game 1</span>
@@ -280,6 +286,44 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
   <div id="play"></div>
 
   <div class="card">
+    <span class="kicker">Your turn to teach</span>
+    <h2>Hebrew for Isabelle</h2>
+    <p class="mute">Same two games, the other way round. She can't read Hebrew letters, so every word gets a reading she can sound out, written the French way.</p>
+
+    <h3 class="sub">Faux ami bluff</h3>
+    <p class="mute" style="margin:0 0 2px">Hebrew words that sound like French ones are the best. Tap one:</p>
+    <div class="ideas" id="hideas"></div>
+    <div class="field"><label for="hbw">Hebrew word</label><input id="hbw" dir="rtl" lang="he" class="he" autocomplete="off" placeholder="לא"></div>
+    <div class="field"><label for="hbs">How it sounds, in English letters</label><input id="hbs" autocomplete="off" placeholder="lo"></div>
+    <div class="field"><label for="hbt">How she'll read it <span class="mute">(fills in by itself, French spelling)</span></label><input id="hbt" autocomplete="off" placeholder="lo"></div>
+    <div class="field"><label for="hbr">What it really means</label><input id="hbr" autocomplete="off" placeholder="no"></div>
+    <div class="field"><label for="hbf1">Fake meaning 1</label><input id="hbf1" autocomplete="off" placeholder="water"></div>
+    <div class="field"><label for="hbf2">Fake meaning 2</label><input id="hbf2" autocomplete="off"></div>
+    <div class="field"><label for="hbf3">Fake meaning 3 <span class="mute">(optional)</span></label><input id="hbf3" autocomplete="off"></div>
+    <div class="field"><label for="hbf4">Fake meaning 4 <span class="mute">(optional)</span></label><input id="hbf4" autocomplete="off"></div>
+    <div class="row" style="margin-bottom:10px"><button id="hfillB">🎲 Fill the empty ones</button></div>
+    <div class="row"><button class="pri" id="hsendB">Send to Isabelle</button><span class="msg" id="hmsgB"></span></div>
+
+    <h3 class="sub">Draw it</h3>
+    <p class="mute" style="margin:0 0 8px">Draw it and write the Hebrew word. She picks it from four Hebrew words, each with its reading.</p>
+    <canvas class="pad" id="hpad" width="600" height="600" aria-label="Drawing area"></canvas>
+    <div class="pens" id="hpens"></div>
+    <div class="sizes" id="hsizes"></div>
+    <div class="row"><button id="hundo">Undo</button><button id="hclear">Clear</button><button class="ghost" id="hrandW">Give me a word to draw</button></div>
+    <div class="field"><label for="hdw">Hebrew word</label><input id="hdw" dir="rtl" lang="he" class="he" autocomplete="off" placeholder="חתול"></div>
+    <div class="field"><label for="hds">How it sounds, in English letters</label><input id="hds" autocomplete="off" placeholder="chatul"></div>
+    <div class="field"><label for="hdt">How she'll read it <span class="mute">(fills in by itself)</span></label><input id="hdt" autocomplete="off" placeholder="khatoul"></div>
+    <div class="field"><label for="hdm">In English</label><input id="hdm" autocomplete="off" placeholder="cat"></div>
+    <div class="row"><button class="pri" id="hsendD">Send to Isabelle</button><span class="msg" id="hmsgD"></span></div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">Her answers</span>
+    <h2>How Isabelle is doing</h2>
+    <ul class="list" id="himList"></ul>
+  </div>
+
+  <div class="card">
     <span class="kicker">Collected</span>
     <h2>Words you've played</h2>
     <ul class="list" id="wordList"></ul>
@@ -335,7 +379,15 @@ const LOGIN_EMAIL="mots@example.com";
 
 const BANK=[["pomme","apple"],["pain","bread"],["fromage","cheese"],["gâteau","cake"],["café","coffee"],["frites","fries"],["chocolat","chocolate"],["gaufre","waffle"],["fraise","strawberry"],["banane","banana"],["œuf","egg"],["glace","ice cream"],["croissant","croissant"],["carotte","carrot"],["citron","lemon"],["chat","cat"],["chien","dog"],["oiseau","bird"],["poisson","fish"],["cheval","horse"],["vache","cow"],["cochon","pig"],["lapin","rabbit"],["souris","mouse"],["ours","bear"],["lion","lion"],["singe","monkey"],["papillon","butterfly"],["tortue","turtle"],["escargot","snail"],["abeille","bee"],["canard","duck"],["grenouille","frog"],["soleil","sun"],["lune","moon"],["étoile","star"],["nuage","cloud"],["pluie","rain"],["neige","snow"],["arbre","tree"],["fleur","flower"],["mer","sea"],["montagne","mountain"],["feu","fire"],["arc-en-ciel","rainbow"],["maison","house"],["voiture","car"],["vélo","bike"],["avion","plane"],["bateau","boat"],["livre","book"],["téléphone","phone"],["clé","key"],["lit","bed"],["chaise","chair"],["lunettes","glasses"],["parapluie","umbrella"],["chapeau","hat"],["chaussure","shoe"],["cadeau","gift"],["guitare","guitar"],["ballon","ball"],["cœur","heart"],["main","hand"],["œil","eye"],["bouche","mouth"],["pied","foot"],["bisou","kiss"],["bébé","baby"],["sourire","smile"]];
 const IDEAS=[["librairie","bookshop","library","bookshelf","librarian"],["préservatif","condom","jam","preservative","food jar"],["coin","corner","money","coin purse","small change"],["blesser","to hurt","to bless","to praise","to pray"],["raisin","grape","raisin","prune","plum"],["chair","flesh","chair","armchair","stool"],["rester","to stay","to rest","to restore","to arrest"],["location","rental","place","address","map"],["journée","day","journey","trip","newspaper"],["pain","bread","pain","ache","wound"]];
-const BF=["bf1","bf2","bf3","bf4"];
+const BF=["bf1","bf2","bf3","bf4"],HBF=["hbf1","hbf2","hbf3","hbf4"];
+/* Hebrew, with a reading written for a French speaker (ch = sh, kh = raspy r, ou = u, every letter said) */
+const HBANK=[["תפוח","tapouakh","apple"],["לחם","lèkhèm","bread"],["גבינה","gvina","cheese"],["עוגה","ouga","cake"],["קפה","kafé","coffee"],["שוקולד","chokolad","chocolate"],["תות","tout","strawberry"],["בננה","banana","banana"],["ביצה","beïtsa","egg"],["גלידה","glida","ice cream"],["גזר","guézèr","carrot"],["לימון","limon","lemon"],["חתול","khatoul","cat"],["כלב","kèlèv","dog"],["ציפור","tsipor","bird"],["דג","dag","fish"],["סוס","sous","horse"],["פרה","para","cow"],["ארנב","arnav","rabbit"],["עכבר","akhbar","mouse"],["דוב","dov","bear"],["אריה","aryé","lion"],["קוף","kof","monkey"],["פרפר","parpar","butterfly"],["צב","tsav","turtle"],["חילזון","khilazon","snail"],["דבורה","dvora","bee"],["ברווז","barvaz","duck"],["צפרדע","tsfardéa","frog"],["שמש","chèmèch","sun"],["ירח","yarèakh","moon"],["כוכב","kokhav","star"],["ענן","anan","cloud"],["גשם","guéchèm","rain"],["שלג","chèlèg","snow"],["עץ","èts","tree"],["פרח","pérakh","flower"],["ים","yam","sea"],["הר","har","mountain"],["אש","èch","fire"],["קשת","kèchèt","rainbow"],["בית","baït","house"],["מכונית","mékhonit","car"],["אופניים","ofanaïm","bike"],["מטוס","matos","plane"],["סירה","sira","boat"],["ספר","séfèr","book"],["טלפון","téléfon","phone"],["מפתח","maftéakh","key"],["מיטה","mita","bed"],["כיסא","kissé","chair"],["משקפיים","michkafaïm","glasses"],["מטרייה","mitriya","umbrella"],["כובע","kova","hat"],["נעל","naal","shoe"],["מתנה","matana","gift"],["גיטרה","guitara","guitar"],["כדור","kadour","ball"],["לב","lèv","heart"],["יד","yad","hand"],["עין","ayin","eye"],["פה","pé","mouth"],["רגל","règuèl","foot"],["נשיקה","néchika","kiss"],["תינוק","tinok","baby"],["חיוך","khiyoukh","smile"]];
+const HIDEAS=[["לא","lo","no","water","there","the"],["מה","ma","what","my","mom","but"],["מי","mi","who","half","me","honey"],["כיף","kif","fun","I like it","a hookah","a kiss"],["לב","lèv","heart","get up","lip","lion"],["סוף","sof","end","sofa","soft","wise man"],["פה","po","here","skin","pot","a little"],["כן","kèn","yes","when","dog","knows"],["גם","gam","also","musical scale","leg","game"],["דג","dag","fish","dagger","day","dog"]];
+/* English-letter Hebrew ("chatul") -> French-friendly reading ("khatoul"). Approximate; he can fix the box. */
+function frRead(t){let x=String(t||"").toLowerCase().trim();if(!x)return "";
+ x=x.replace(/ch/g,"\u0001").replace(/kh/g,"\u0001").replace(/sh/g,"ch").replace(/\u0001/g,"kh").replace(/tz/g,"ts").replace(/oo/g,"u").replace(/(^|[^o])u/g,"$1ou").replace(/j/g,"dj")
+  .replace(/g(?=[eiy])/g,"gu").replace(/([aeiou])s(?=[aeiouy])/g,"$1ss").replace(/([aeo])i/g,"$1ï")
+  .replace(/e(?=[^aeiouyï\s'-]([^aeiouyï]|$|[\s'-]))/g,"è").replace(/e/g,"é");return x}
 const FAKES=["a small boat","to whisper","a kitchen drawer","to borrow","a thunderstorm","a cheap hotel","to lie down","a nephew","a train ticket","to complain","a fishing net","a birthday cake","to sneeze","a wooden box","a parking fine","to argue"];
 const SILLY=["a very old sock","the noise a door makes","a lazy Sunday","a tiny spoon","a grumpy uncle","second breakfast","wet dog smell","a bad haircut","a small angry cloud","grandma's slippers"];
 /* keep the first five in this order: older drawings point at them by number */
@@ -373,7 +425,8 @@ async function refresh(){try{const d=await getAll();DATA={rounds:d.rounds||{},pl
 
 /* ===== speech ===== */
 let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}
-function speak(t,slow){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";const v=voices.find(v=>/^fr-BE/i.test(v.lang))||voices.find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;u.rate=slow?.6:.9;speechSynthesis.speak(u)}catch(e){}}
+const hasHe=()=>voices.some(v=>/^(he|iw)/i.test(v.lang));
+function speak(t,slow,lang){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const he=lang==="he";u.lang=he?"he-IL":"fr-FR";const v=he?voices.find(v=>/^(he|iw)/i.test(v.lang)):(voices.find(v=>/^fr-BE/i.test(v.lang))||voices.find(v=>/^fr/i.test(v.lang)));if(v)u.voice=v;u.rate=slow?.6:.9;speechSynthesis.speak(u)}catch(e){}}
 
 /* ===== who ===== */
 let who=ls.get("who",null);const H={"#isabelle":"her","#shimon":"him"}[location.hash.toLowerCase()];const locked=!!H;if(H){who=H;ls.set("who",who)}
@@ -387,27 +440,28 @@ $("swap").onclick=()=>{who=null;ls.set("who",null);show()};
 $("ideas").innerHTML=IDEAS.map((x,i)=>`<button data-i="${i}">${esc(x[0])}</button>`).join("");
 $("ideas").onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=IDEAS[+b.dataset.i];$("bw").value=x[0];$("br").value=x[1];BF.forEach((id,i)=>$(id).value=x[i+2]||"")};
 $("fillB").onclick=()=>{const have=new Set([$("br").value,...BF.map(i=>$(i).value)].map(x=>x.trim().toLowerCase()).filter(Boolean));const pool=shuf([...FAKES,...SILLY]).filter(x=>!have.has(x.toLowerCase()));BF.forEach(id=>{if(!$(id).value.trim()&&pool.length)$(id).value=pool.shift()})};
-const flash=(id,t)=>{$(id).textContent=t;setTimeout(()=>{if($(id).textContent===t)$(id).textContent=""},4000)};
+const flash=(id,t)=>{if(!$(id))return;$(id).textContent=t;setTimeout(()=>{if($(id).textContent===t)$(id).textContent=""},4000)};
 $("sendB").onclick=async()=>{const w=$("bw").value.trim(),m=$("br").value.trim();if(!w||!m)return flash("msgB","Add the word and its real meaning.");
  const f=[...new Set(BF.map(i=>$(i).value.trim()).filter(x=>x&&norm(x)!==norm(m)))];const id=newId();
  try{await put("rounds/"+id,{g:"b",w,m,f,t:Date.now()});["bw","br",...BF].forEach(i=>$(i).value="");flash("msgB","Sent! He'll see it next time he opens.");refresh()}catch(e){flash("msgB","Couldn't send. Try again.")}};
-let strokes=[],cur=null,pen=0,size=1;
-$("pens").innerHTML=PENS.map((c,i)=>`<button class="pen" data-p="${i}" style="background:${c}" aria-label="${PEN_NAMES[i]}" aria-pressed="${i===0}"></button>`).join("");
-$("sizes").innerHTML=SIZES.map((s,i)=>`<button class="sz" data-z="${i}" aria-label="${["Thin","Medium","Thick"][i]} brush" aria-pressed="${i===1}"><i style="width:${[6,11,20][i]}px;height:${[6,11,20][i]}px"></i></button>`).join("");
-$("sizes").onclick=e=>{const b=e.target.closest(".sz");if(!b)return;size=+b.dataset.z;document.querySelectorAll(".sz").forEach(x=>x.setAttribute("aria-pressed",x===b))};
-$("pens").onclick=e=>{const b=e.target.closest(".pen");if(!b)return;pen=+b.dataset.p;document.querySelectorAll(".pen").forEach(x=>x.setAttribute("aria-pressed",x===b))};
-const pad=$("pad"),pctx=pad.getContext("2d");
 function drawStrokes(ctx,ss,S,limit){ctx.fillStyle="#fff";ctx.fillRect(0,0,S,S);ctx.lineCap="round";ctx.lineJoin="round";let n=0;for(const s of ss){ctx.lineWidth=S/300*(SIZES[s.z==null?1:s.z]||5);ctx.strokeStyle=PENS[s.c]||PENS[0];ctx.beginPath();for(let i=0;i<s.p.length;i+=2){if(limit!=null&&n>=limit)break;const x=s.p[i]*S/300,y=s.p[i+1]*S/300;i?ctx.lineTo(x,y):ctx.moveTo(x,y);if(s.p.length===2)ctx.lineTo(x+.1,y+.1);n++}ctx.stroke();if(limit!=null&&n>=limit)break}}
-const redraw=()=>drawStrokes(pctx,strokes,600);redraw();
-const pt=e=>{const r=pad.getBoundingClientRect();return[Math.round(Math.max(0,Math.min(300,(e.clientX-r.left)/r.width*300))),Math.round(Math.max(0,Math.min(300,(e.clientY-r.top)/r.height*300)))]};
-pad.addEventListener("pointerdown",e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);cur={c:pen,z:size,p:pt(e)};strokes.push(cur);redraw()});
-pad.addEventListener("pointermove",e=>{if(!cur)return;const[x,y]=pt(e),l=cur.p.length;if(Math.hypot(x-cur.p[l-2],y-cur.p[l-1])<3)return;cur.p.push(x,y);redraw()});
-const endS=()=>{cur=null};pad.addEventListener("pointerup",endS);pad.addEventListener("pointercancel",endS);
-$("undo").onclick=()=>{strokes.pop();redraw()};$("clear").onclick=()=>{strokes=[];redraw()};
+function makePad(P){let strokes=[],cur=null,pen=0,size=1;const pad=$(P+"pad"),ctx=pad.getContext("2d");
+ $(P+"pens").innerHTML=PENS.map((c,i)=>`<button class="pen" data-p="${i}" style="background:${c}" aria-label="${PEN_NAMES[i]}" aria-pressed="${i===0}"></button>`).join("");
+ $(P+"sizes").innerHTML=SIZES.map((s,i)=>`<button class="sz" data-z="${i}" aria-label="${["Thin","Medium","Thick"][i]} brush" aria-pressed="${i===1}"><i style="width:${[6,11,20][i]}px;height:${[6,11,20][i]}px"></i></button>`).join("");
+ $(P+"sizes").onclick=e=>{const b=e.target.closest(".sz");if(!b)return;size=+b.dataset.z;$(P+"sizes").querySelectorAll(".sz").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+ $(P+"pens").onclick=e=>{const b=e.target.closest(".pen");if(!b)return;pen=+b.dataset.p;$(P+"pens").querySelectorAll(".pen").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+ const redraw=()=>drawStrokes(ctx,strokes,600);redraw();
+ const pt=e=>{const r=pad.getBoundingClientRect();return[Math.round(Math.max(0,Math.min(300,(e.clientX-r.left)/r.width*300))),Math.round(Math.max(0,Math.min(300,(e.clientY-r.top)/r.height*300)))]};
+ pad.addEventListener("pointerdown",e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);cur={c:pen,z:size,p:pt(e)};strokes.push(cur);redraw()});
+ pad.addEventListener("pointermove",e=>{if(!cur)return;const[x,y]=pt(e),l=cur.p.length;if(Math.hypot(x-cur.p[l-2],y-cur.p[l-1])<3)return;cur.p.push(x,y);redraw()});
+ const endS=()=>{cur=null};pad.addEventListener("pointerup",endS);pad.addEventListener("pointercancel",endS);
+ $(P+"undo").onclick=()=>{strokes.pop();redraw()};$(P+"clear").onclick=()=>{strokes=[];redraw()};
+ return{get n(){return strokes.length},data(){return strokes.map(s=>({c:s.c,z:s.z,p:s.p}))},reset(){strokes=[];redraw()}}}
+const fPad=makePad("");
 $("randW").onclick=()=>{const b=BANK[Math.floor(Math.random()*BANK.length)];$("dw").value=b[0];$("dm").value=b[1]};
-$("sendD").onclick=async()=>{const w=$("dw").value.trim(),m=$("dm").value.trim();if(!strokes.length)return flash("msgD","Draw something first.");if(!w)return flash("msgD","Write the French word.");
+$("sendD").onclick=async()=>{const w=$("dw").value.trim(),m=$("dm").value.trim();if(!fPad.n)return flash("msgD","Draw something first.");if(!w)return flash("msgD","Write the French word.");
  const fx=["dx1","dx2","dx3"].map(i=>$(i).value.trim()).filter(x=>x&&norm(x)!==norm(w));
- const id=newId();try{await put("rounds/"+id,{g:"d",w,m,f:fx,s:strokes.map(s=>({c:s.c,z:s.z,p:s.p})),t:Date.now()});strokes=[];redraw();["dw","dm","dx1","dx2","dx3"].forEach(i=>$(i).value="");flash("msgD","Sent! He'll see it next time he opens.");refresh()}catch(e){flash("msgD","Couldn't send. Try again.")}};
+ const id=newId();try{await put("rounds/"+id,{g:"d",w,m,f:fx,s:fPad.data(),t:Date.now()});fPad.reset();["dw","dm","dx1","dx2","dx3"].forEach(i=>$(i).value="");flash("msgD","Sent! He'll see it next time he opens.");refresh()}catch(e){flash("msgD","Couldn't send. Try again.")}};
 $("sendF").onclick=async()=>{const t=$("fb").value.trim();if(!t)return;try{await put("feedback/"+newId(),{t,at:Date.now()});$("fb").value="";flash("msgF","Thank you! He'll see it.")}catch(e){flash("msgF","Couldn't send. Try again.")}};
 function renderVoices(){const vs=Object.entries(DATA.voices).sort((a,b)=>b[1].t-a[1].t).filter(([,v])=>v.h||/^data:audio\//.test(v.a||""));$("vCard").classList.toggle("hide",!vs.length);
  const bars=id=>{let s=0;for(const c of id)s=(s*31+c.charCodeAt(0))%9973;return Array.from({length:28},(_,i)=>{s=(s*73+17)%9973;return `<i style="--h:${20+s%80}%;--d:${(i%7)/7}"></i>`}).join("")};
@@ -424,29 +478,36 @@ $("vList").addEventListener("click",e=>{const b=e.target.closest(".vplay");if(!b
  let started=false;const fail=()=>{if(vAudio===a&&started){stopV();flash("msgVP","This note won't play on this phone. Tell Shimon.")}};a.onerror=fail;
  (async()=>{let src;try{src=await getAudio(id)}catch(e){el.classList.remove("load");if(vAudio===a){stopV();flash("msgVP","Couldn't load the note. Check your connection.")}return}
   el.classList.remove("load");if(vAudio!==a)return;started=true;a.src=src;a.play().catch(e=>{if(!e||e.name!=="AbortError")fail()})})()});
-function renderHer(){renderVoices();const rs=Object.entries(DATA.rounds).sort((a,b)=>b[1].t-a[1].t);
+function renderHer(){renderVoices();if(!curH)showRound("her");const rs=Object.entries(DATA.rounds).filter(([,r])=>!isHe(r)).sort((a,b)=>b[1].t-a[1].t);
  $("herList").innerHTML=rs.length?rs.map(([id,r])=>{const p=DATA.plays[id];const st=p?`<span class="res ${p.ok?"ok":"no"}">${p.ok?"Got it right":"Guessed “"+esc(p.pick)+"”"}</span>`:`<span class="mute">Not played yet</span>`;
   return `<li><div><b>${esc(r.w)}</b> <span class="mute">${r.g==="d"?"drawing":"bluff"}</span><br>${st}</div>${p?"":`<button class="ghost" data-del="${esc(id)}" aria-label="Delete round">Delete</button>`}</li>`}).join(""):`<li class="mute">No rounds yet. Make your first one above.</li>`}
 $("herList").onclick=async e=>{const b=e.target.closest("[data-del]");if(!b)return;try{await put("rounds/"+b.dataset.del,null);refresh()}catch(e){}};
 
 /* ===== HIM ===== */
-let queue=[],curRound=null;
+let queue=[],curRound=null,hqueue=[],curH=null;
+const isHe=r=>r&&r.l==="he";
+const hTr=w=>{const x=HBANK.find(x=>x[0]===w);return x?x[1]:""};
 function optsFor(r){if(r.g==="b"){const real=r.m;let f=(r.f||[]).slice(0,4);const extra=shuf(SILLY).filter(x=>!f.includes(x));while(f.length<2)f.push(extra.shift());return shuf([real,...f]).map(t=>({t,ok:t===real}))}
+ if(isHe(r)){const pool=shuf(HBANK.filter(x=>x[0]!==r.w)).slice(0,3).map(x=>({t:x[0],sub:x[1],ok:false}));return shuf([{t:r.w,sub:r.tr,ok:true},...pool])}
  const mine=[...new Set((r.f||[]).filter(x=>norm(x)!==norm(r.w)))].slice(0,3);const used=new Set([norm(r.w),...mine.map(norm)]);
  const pool=shuf(BANK.filter(x=>!used.has(norm(x[0])))).slice(0,3-mine.length).map(x=>x[0]);return shuf([{t:r.w,ok:true},...[...mine,...pool].map(t=>({t,ok:false}))])}
-function renderHim(){queue=Object.entries(DATA.rounds).filter(([id])=>!DATA.plays[id]).sort((a,b)=>a[1].t-b[1].t);
+function renderHim(){queue=Object.entries(DATA.rounds).filter(([id,r])=>!isHe(r)&&!DATA.plays[id]).sort((a,b)=>a[1].t-b[1].t);
  const n=queue.length;$("himSub").textContent=n?`Isabelle left you ${n} round${n>1?"s":""}. Bonne chance.`:"You're all caught up.";
- if(!curRound)showRound();
- const played=Object.entries(DATA.rounds).filter(([id])=>DATA.plays[id]).sort((a,b)=>DATA.plays[b[0]].t-DATA.plays[a[0]].t);
+ if(!curRound)showRound("him");
+ const played=Object.entries(DATA.rounds).filter(([id,r])=>!isHe(r)&&DATA.plays[id]).sort((a,b)=>DATA.plays[b[0]].t-DATA.plays[a[0]].t);
  $("wordList").innerHTML=played.length?played.map(([id,r])=>`<li><div><b>${esc(r.w)}</b><br><span class="mute">${esc(r.m)}</span></div><button data-sp="${esc(r.w)}" aria-label="Listen">▶</button></li>`).join(""):`<li class="mute">Words show up here after you play them.</li>`;
  const rank={keep:1,undefined:0,done:2};const fb=Object.entries(DATA.feedback).sort((a,b)=>(rank[a[1].s]-rank[b[1].s])||b[1].at-a[1].at);$("fbCard").classList.toggle("hide",!fb.length);
  $("fbList").innerHTML=fb.map(([id,f])=>`<div class="fbq ${f.s||""}"><p>${esc(f.t)}</p><p class="mute" style="margin:-4px 0 8px">${f.at>1e12?new Date(f.at).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}):""}</p><div class="row"><button data-fb="${esc(id)}" data-s="done" aria-pressed="${f.s==="done"}">✓ Done</button><button data-fb="${esc(id)}" data-s="keep" aria-pressed="${f.s==="keep"}">♥ Keep</button><button class="ghost del" data-fdel="${esc(id)}" aria-label="Delete this note">Delete</button></div></div>`).join("");
- renderGallery()}
+ renderGallery();
+ const hs=Object.entries(DATA.rounds).filter(([,r])=>isHe(r)).sort((a,b)=>b[1].t-a[1].t);
+ $("himList").innerHTML=hs.length?hs.map(([id,r])=>{const p=DATA.plays[id];const st=p?`<span class="res ${p.ok?"ok":"no"}">${p.ok?"Got it right":"Guessed “"+esc(p.pick)+"”"}</span>`:`<span class="mute">Not played yet</span>`;
+  return `<li><div><b class="he" dir="rtl" lang="he">${esc(r.w)}</b> <span class="mute">${esc(r.tr||"")} · ${r.g==="d"?"drawing":"bluff"}</span><br>${st}</div>${p?"":`<button class="ghost" data-hdel="${esc(id)}" aria-label="Delete round">Delete</button>`}</li>`}).join(""):`<li class="mute">No Hebrew rounds yet. Make one above.</li>`}
+$("himList").onclick=async e=>{const b=e.target.closest("[data-hdel]");if(!b)return;try{await put("rounds/"+b.dataset.hdel,null);refresh()}catch(e){}};
 $("fbList").onclick=async e=>{const d=e.target.closest("[data-fdel]");if(d){if(!confirm("Delete this note for good? Isabelle won't see it either."))return;try{await put("feedback/"+d.dataset.fdel,null);delete DATA.feedback[d.dataset.fdel];renderHim()}catch(err){alert("Couldn't delete. Try again.")}return}
  const b=e.target.closest("[data-fb]");if(!b)return;const id=b.dataset.fb,f=DATA.feedback[id];if(!f)return;const s=f.s===b.dataset.s?null:b.dataset.s;
  try{await put("feedback/"+id+"/s",s);if(s)f.s=s;else delete f.s;renderHim()}catch(err){}};
 $("wordList").onclick=e=>{const b=e.target.closest("[data-sp]");if(b)speak(b.dataset.sp)};
-function playedDrawings(){return Object.entries(DATA.rounds).filter(([id,r])=>r.g==="d"&&DATA.plays[id]).sort((a,b)=>b[1].t-a[1].t)}
+function playedDrawings(){return Object.entries(DATA.rounds).filter(([id,r])=>r.g==="d"&&!isHe(r)&&DATA.plays[id]).sort((a,b)=>b[1].t-a[1].t)}
 function renderGallery(){const ds=playedDrawings();$("galCard").classList.toggle("hide",!ds.length);
  $("gal").innerHTML=ds.map(([id,r])=>`<button data-g="${esc(id)}" aria-label="Drawing of ${esc(r.w)}"><canvas width="240" height="240"></canvas><span>${esc(r.w)}</span></button>`).join("");
  $("gal").querySelectorAll("button").forEach(b=>{const r=DATA.rounds[b.dataset.g];drawStrokes(b.querySelector("canvas").getContext("2d"),r.s||[],240)})}
@@ -458,20 +519,45 @@ $("bigSave").onclick=()=>{const r=DATA.rounds[bigId];if(!r)return;const c=$("big
  c.toBlob(async blob=>{if(!blob)return;const file=new File([blob],name,{type:"image/png"});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:r.w});return}}catch(err){if(err&&err.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)},"image/png")};
-function showRound(){const P=$("play");if(!queue.length){curRound=null;P.innerHTML=`<div class="card empty"><div class="big">À bientôt</div><p class="mute">No new rounds. Maybe ask Isabelle for one.</p></div>`;return}
- const [id,r]=queue[0];curRound=id;const opts=optsFor(r);
- const body=r.g==="b"?`<span class="kicker">Faux ami bluff</span><p class="mute" style="margin:0">What does this really mean?</p><div class="big">${esc(r.w)}</div><button id="sp1">▶ Hear it</button>`
-  :`<span class="kicker">Draw it</span><p class="mute" style="margin:0 0 8px">Isabelle drew this. Which French word is it?</p><canvas class="pad" id="view" width="600" height="600"></canvas><button class="ghost" id="replay">Watch again</button>`;
- P.innerHTML=`<div class="card">${body}<div class="opts" id="op">${opts.map((o,i)=>`<button data-i="${i}">${esc(o.t)}</button>`).join("")}</div><div id="rv"></div></div>`;
- if($("sp1"))$("sp1").onclick=()=>speak(r.w);
- if(r.g==="d"){const c=$("view").getContext("2d");const total=(r.s||[]).reduce((a,s)=>a+s.p.length/2,0);let k=0,raf;const play=()=>{cancelAnimationFrame(raf);k=0;const step=()=>{k+=Math.max(2,total/90);drawStrokes(c,r.s||[],600,k);if(k<total)raf=requestAnimationFrame(step)};matchMedia("(prefers-reduced-motion:reduce)").matches?drawStrokes(c,r.s||[],600):step()};play();$("replay").onclick=play}
- $("op").onclick=async e=>{const b=e.target.closest("button");if(!b||$("op").dataset.done)return;$("op").dataset.done=1;const o=opts[+b.dataset.i];
-  [...$("op").children].forEach((x,i)=>{if(opts[i].ok)x.classList.add("right");else if(x===b)x.classList.add("wrong")});
-  speak(r.w);const play={pick:o.t,ok:o.ok,t:Date.now()};
-  $("rv").innerHTML=`<div class="reveal"><b style="color:${o.ok?"var(--ok)":"var(--red)"}">${o.ok?"Bravo!":"Raté!"}</b> <b>${esc(r.w)}</b> means <b>${esc(r.m)}</b>. <button class="ghost" id="sp2">▶ again</button></div><div class="row" style="margin-top:10px"><button class="pri" id="nx">${queue.length>1?"Next round":"Done"}</button></div>`;
-  $("sp2").onclick=()=>speak(r.w);
-  try{await put("plays/"+id,play);DATA.plays[id]=play}catch(e){$("rv").insertAdjacentHTML("beforeend",`<p class="mute">Couldn't save this answer. It'll come back next time.</p>`)}
-  $("nx").onclick=()=>{curRound=null;renderHim()}}}
+/* side "him": he plays her French rounds. side "her": she plays his Hebrew rounds. */
+function showRound(side){const her=side==="her",P=$(her?"herPlay":"play");
+ if(her)hqueue=Object.entries(DATA.rounds).filter(([id,r])=>isHe(r)&&!DATA.plays[id]).sort((a,b)=>a[1].t-b[1].t);
+ const q=her?hqueue:queue,setCur=v=>{if(her)curH=v;else curRound=v};
+ if(!q.length){setCur(null);P.innerHTML=her?`<div class="card empty"><span class="kicker">From Shimon</span><div class="big">Bientôt</div><p class="mute">No Hebrew rounds waiting. When Shimon sends one, it shows up here.</p></div>`:`<div class="card empty"><div class="big">À bientôt</div><p class="mute">No new rounds. Maybe ask Isabelle for one.</p></div>`;return}
+ const [id,r]=q[0];setCur(id);const opts=optsFor(r),he=isHe(r),lang=he?"he":"fr",x=her?"h":"";
+ const word=he?`<div class="big he" dir="rtl" lang="he">${esc(r.w)}</div><div class="tr">${esc(r.tr||"")}</div>`:`<div class="big">${esc(r.w)}</div>`;
+ const tip=he?`<p class="mute" style="margin:8px 0 0">Reading tip: say every letter, nothing is silent. <b>kh</b> = a raspy French r, <b>ch</b> = ch, <b>-an</b>/<b>-on</b> are not nasal.</p>`:"";
+ const n=q.length,count=her?`<span class="kicker">Hebrew from Shimon${n>1?" · "+n+" waiting":""}</span>`:"";
+ const body=r.g==="b"?`${count||`<span class="kicker">Faux ami bluff</span>`}<p class="mute" style="margin:0">${her?"Faux ami bluff. ":""}What does this really mean?</p>${word}<button id="${x}sp1">▶ Hear it</button>${tip}`
+  :`${count||`<span class="kicker">Draw it</span>`}<p class="mute" style="margin:0 0 8px">${her?"Shimon drew this. Which Hebrew word is it?":"Isabelle drew this. Which French word is it?"}</p><canvas class="pad" id="${x}view" width="600" height="600"></canvas><button class="ghost" id="${x}replay">Watch again</button>${tip}`;
+ const lbl=o=>he&&r.g==="d"?`<span class="he" dir="rtl" lang="he">${esc(o.t)}</span><small>${esc(o.sub||"")}</small>`:esc(o.t);
+ P.innerHTML=`<div class="card">${body}<div class="opts" id="${x}op">${opts.map((o,i)=>`<button data-i="${i}">${lbl(o)}</button>`).join("")}</div><span class="msg" id="${x}vmsg"></span><div id="${x}rv"></div></div>`;
+ const say=()=>{if(he&&!hasHe()){flash(x+"vmsg","This phone has no Hebrew voice. Use the reading instead.")}speak(r.w,false,lang)};
+ if($(x+"sp1"))$(x+"sp1").onclick=say;
+ if(r.g==="d"){const c=$(x+"view").getContext("2d");const total=(r.s||[]).reduce((a,s)=>a+s.p.length/2,0);let k=0,raf;const play=()=>{cancelAnimationFrame(raf);k=0;const step=()=>{k+=Math.max(2,total/90);drawStrokes(c,r.s||[],600,k);if(k<total)raf=requestAnimationFrame(step)};matchMedia("(prefers-reduced-motion:reduce)").matches?drawStrokes(c,r.s||[],600):step()};play();$(x+"replay").onclick=play}
+ $(x+"op").onclick=async e=>{const b=e.target.closest("button");if(!b||$(x+"op").dataset.done)return;$(x+"op").dataset.done=1;const o=opts[+b.dataset.i];
+  [...$(x+"op").children].forEach((el,i)=>{if(opts[i].ok)el.classList.add("right");else if(el===b)el.classList.add("wrong")});
+  speak(r.w,false,lang);const play={pick:o.t,ok:o.ok,t:Date.now()};
+  const w=he?`<b class="he" dir="rtl" lang="he">${esc(r.w)}</b> (${esc(r.tr||"")})`:`<b>${esc(r.w)}</b>`;
+  $(x+"rv").innerHTML=`<div class="reveal"><b style="color:${o.ok?"var(--ok)":"var(--red)"}">${o.ok?(her?"כל הכבוד! Bravo!":"Bravo!"):"Raté!"}</b> ${w} means <b>${esc(r.m)}</b>. <button class="ghost" id="${x}sp2">▶ again</button></div><div class="row" style="margin-top:10px"><button class="pri" id="${x}nx">${q.length>1?"Next round":"Done"}</button></div>`;
+  $(x+"sp2").onclick=say;
+  try{await put("plays/"+id,play);DATA.plays[id]=play}catch(e){$(x+"rv").insertAdjacentHTML("beforeend",`<p class="mute">Couldn't save this answer. It'll come back next time.</p>`)}
+  $(x+"nx").onclick=()=>{setCur(null);if(her)renderHer();else renderHim()}}}
+
+/* ===== HIM: Hebrew rounds for her ===== */
+$("hideas").innerHTML=HIDEAS.map((x,i)=>`<button data-i="${i}"><span class="he" dir="rtl" lang="he">${esc(x[0])}</span> · ${esc(x[1])}</button>`).join("");
+$("hideas").onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=HIDEAS[+b.dataset.i];$("hbw").value=x[0];$("hbs").value="";$("hbt").value=x[1];$("hbr").value=x[2];HBF.forEach((id,i)=>$(id).value=x[i+3]||"")};
+$("hbs").addEventListener("input",()=>{$("hbt").value=frRead($("hbs").value)});
+$("hds").addEventListener("input",()=>{$("hdt").value=frRead($("hds").value)});
+$("hfillB").onclick=()=>{const have=new Set([$("hbr").value,...HBF.map(i=>$(i).value)].map(x=>x.trim().toLowerCase()).filter(Boolean));const pool=shuf([...FAKES,...SILLY]).filter(x=>!have.has(x.toLowerCase()));HBF.forEach(id=>{if(!$(id).value.trim()&&pool.length)$(id).value=pool.shift()})};
+$("hsendB").onclick=async()=>{const w=$("hbw").value.trim(),tr=$("hbt").value.trim(),m=$("hbr").value.trim();if(!w||!m)return flash("hmsgB","Add the Hebrew word and its real meaning.");if(!tr)return flash("hmsgB","Add how it sounds, so she can read it.");
+ const f=[...new Set(HBF.map(i=>$(i).value.trim()).filter(x=>x&&norm(x)!==norm(m)))];
+ try{await put("rounds/"+newId(),{g:"b",l:"he",w,tr,m,f,t:Date.now()});["hbw","hbs","hbt","hbr",...HBF].forEach(i=>$(i).value="");flash("hmsgB","Sent! She'll see it next time she opens.");refresh()}catch(e){flash("hmsgB","Couldn't send. Try again.")}};
+const hPad=makePad("h");
+$("hrandW").onclick=()=>{const b=HBANK[Math.floor(Math.random()*HBANK.length)];$("hdw").value=b[0];$("hds").value="";$("hdt").value=b[1];$("hdm").value=b[2]};
+$("hdw").addEventListener("input",()=>{const t=hTr($("hdw").value.trim());if(t&&!$("hds").value){$("hdt").value=t}});
+$("hsendD").onclick=async()=>{const w=$("hdw").value.trim(),tr=$("hdt").value.trim(),m=$("hdm").value.trim();if(!hPad.n)return flash("hmsgD","Draw something first.");if(!w)return flash("hmsgD","Write the Hebrew word.");if(!tr)return flash("hmsgD","Add how it sounds, so she can read it.");
+ try{await put("rounds/"+newId(),{g:"d",l:"he",w,tr,m,s:hPad.data(),t:Date.now()});hPad.reset();["hdw","hds","hdt","hdm"].forEach(i=>$(i).value="");flash("hmsgD","Sent! She'll see it next time she opens.");refresh()}catch(e){flash("hmsgD","Couldn't send. Try again.")}};
 
 /* ===== Say it + voice notes ===== */
 /* Built-in French pronunciation guide: rules, no server. Approximate. */
@@ -644,8 +730,9 @@ const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res
 $("sendV").onclick=async()=>{if(!recBlob)return;$("sendV").disabled=true;try{let b=recBlob;try{b=await toWav(recBlob)}catch(e){}const a=await toB64(b);const id=newId();await put("audio/"+id,a);await put("voices/"+id,{fr:$("frTxt").value.trim(),en:$("en").value.trim(),h:1,t:Date.now()});flash("msgV","Sent! It's waiting for her.");$("redo").click();$("en").value="";$("trOut").classList.add("hide")}catch(e){flash("msgV","Couldn't send. Try again.")}finally{$("sendV").disabled=false}};
 
 function render(){if(who==="her")renderHer();if(who==="him"){renderHim();fixOldVoices()}}
-setInterval(()=>{if(who&&!document.hidden&&!curRound)refresh()},20000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&who&&!curRound)refresh()});
+const busy=()=>who==="her"?!!curH:!!curRound;
+setInterval(()=>{if(who&&!document.hidden&&!busy())refresh()},20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&who&&!busy())refresh()});
 show();
 })();
 </script>
