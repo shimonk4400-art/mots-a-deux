@@ -6,7 +6,7 @@ Live: https://shimonk4400-art.github.io/mots-a-deux/ (GitHub Pages from `main`, 
 Links: `…/#isabelle` opens her page, `…/#shimon` opens mine.
 
 ## What's in it
-- Isabelle: Faux ami bluff and Draw it rounds (13 colours, 3 brush sizes, can write her own 3 wrong answers), sees my answers, plays my voice notes, sends me notes.
+- Isabelle: Faux ami bluff (real meaning + up to 4 fakes, "Fill the empty ones" button, each idea comes with 3 fakes) and Draw it rounds (13 colours, 3 brush sizes, can write her own 3 wrong answers), sees my answers, plays my voice notes, sends me notes.
 - Shimon: plays her rounds, words list, gallery of her drawings (view big, save to phone), her notes with Done/Keep/Delete, English → French with automatic pronunciation and Listen, record a voice note for her.
 - Style: flat Mediterranean poster. Kudu = Isabelle, cougar = Shimon.
 - One file: `index.html`. No build step.

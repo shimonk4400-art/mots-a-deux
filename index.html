@@ -184,13 +184,16 @@ dialog#big::backdrop{background:rgba(0,0,0,.55)}
   <div class="card">
     <span class="kicker">Game 1</span>
     <h2>Faux ami bluff</h2>
-    <p>Write a French word with its real meaning and two fake ones. He has to guess the real one. Words that look like English but aren't are the most fun.</p>
+    <p>Write a French word with its real meaning and up to four fake ones. He has to guess the real one. Words that look like English but aren't are the most fun.</p>
     <p class="mute" style="margin-bottom:2px">Need an idea? Tap one:</p>
     <div class="ideas" id="ideas"></div>
     <div class="field"><label for="bw">French word</label><input id="bw" autocomplete="off" placeholder="librairie"></div>
     <div class="field"><label for="br">What it really means</label><input id="br" autocomplete="off" placeholder="bookshop"></div>
     <div class="field"><label for="bf1">Fake meaning 1</label><input id="bf1" autocomplete="off" placeholder="library"></div>
-    <div class="field"><label for="bf2">Fake meaning 2 <span class="mute">(or leave empty and the game invents one)</span></label><input id="bf2" autocomplete="off" placeholder=""></div>
+    <div class="field"><label for="bf2">Fake meaning 2</label><input id="bf2" autocomplete="off"></div>
+    <div class="field"><label for="bf3">Fake meaning 3 <span class="mute">(optional)</span></label><input id="bf3" autocomplete="off"></div>
+    <div class="field"><label for="bf4">Fake meaning 4 <span class="mute">(optional)</span></label><input id="bf4" autocomplete="off"></div>
+    <div class="row" style="margin-bottom:10px"><button id="fillB">🎲 Fill the empty ones</button><span class="mute">Empty ones are filled by the game anyway (at least 3 choices).</span></div>
     <div class="row"><button class="pri" id="sendB">Send to Shimon</button><span class="msg" id="msgB"></span></div>
   </div>
 
@@ -331,7 +334,9 @@ const API_KEY="AIzaSyC_gi3bqec6yy9VqKYxp5uPTaaJ5tGqmj8";
 const LOGIN_EMAIL="mots@example.com";
 
 const BANK=[["pomme","apple"],["pain","bread"],["fromage","cheese"],["gâteau","cake"],["café","coffee"],["frites","fries"],["chocolat","chocolate"],["gaufre","waffle"],["fraise","strawberry"],["banane","banana"],["œuf","egg"],["glace","ice cream"],["croissant","croissant"],["carotte","carrot"],["citron","lemon"],["chat","cat"],["chien","dog"],["oiseau","bird"],["poisson","fish"],["cheval","horse"],["vache","cow"],["cochon","pig"],["lapin","rabbit"],["souris","mouse"],["ours","bear"],["lion","lion"],["singe","monkey"],["papillon","butterfly"],["tortue","turtle"],["escargot","snail"],["abeille","bee"],["canard","duck"],["grenouille","frog"],["soleil","sun"],["lune","moon"],["étoile","star"],["nuage","cloud"],["pluie","rain"],["neige","snow"],["arbre","tree"],["fleur","flower"],["mer","sea"],["montagne","mountain"],["feu","fire"],["arc-en-ciel","rainbow"],["maison","house"],["voiture","car"],["vélo","bike"],["avion","plane"],["bateau","boat"],["livre","book"],["téléphone","phone"],["clé","key"],["lit","bed"],["chaise","chair"],["lunettes","glasses"],["parapluie","umbrella"],["chapeau","hat"],["chaussure","shoe"],["cadeau","gift"],["guitare","guitar"],["ballon","ball"],["cœur","heart"],["main","hand"],["œil","eye"],["bouche","mouth"],["pied","foot"],["bisou","kiss"],["bébé","baby"],["sourire","smile"]];
-const IDEAS=[["librairie","bookshop","library"],["préservatif","condom","jam"],["coin","corner","money"],["blesser","to hurt","to bless"],["raisin","grape","raisin"],["chair","flesh","chair"],["rester","to stay","to rest"],["location","rental","place"],["journée","day","journey"],["pain","bread","pain"]];
+const IDEAS=[["librairie","bookshop","library","bookshelf","librarian"],["préservatif","condom","jam","preservative","food jar"],["coin","corner","money","coin purse","small change"],["blesser","to hurt","to bless","to praise","to pray"],["raisin","grape","raisin","prune","plum"],["chair","flesh","chair","armchair","stool"],["rester","to stay","to rest","to restore","to arrest"],["location","rental","place","address","map"],["journée","day","journey","trip","newspaper"],["pain","bread","pain","ache","wound"]];
+const BF=["bf1","bf2","bf3","bf4"];
+const FAKES=["a small boat","to whisper","a kitchen drawer","to borrow","a thunderstorm","a cheap hotel","to lie down","a nephew","a train ticket","to complain","a fishing net","a birthday cake","to sneeze","a wooden box","a parking fine","to argue"];
 const SILLY=["a very old sock","the noise a door makes","a lazy Sunday","a tiny spoon","a grumpy uncle","second breakfast","wet dog smell","a bad haircut","a small angry cloud","grandma's slippers"];
 /* keep the first five in this order: older drawings point at them by number */
 const PENS=["#14203d","#e2343c","#1f4fd1","#f2a900","#137a4b","#ff6fae","#8a3ffc","#ff7a1a","#7a4a2a","#4cc3f0","#7ed957","#9aa0a6","#ffffff"];
@@ -380,11 +385,12 @@ $("swap").onclick=()=>{who=null;ls.set("who",null);show()};
 
 /* ===== HER ===== */
 $("ideas").innerHTML=IDEAS.map((x,i)=>`<button data-i="${i}">${esc(x[0])}</button>`).join("");
-$("ideas").onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=IDEAS[+b.dataset.i];$("bw").value=x[0];$("br").value=x[1];$("bf1").value=x[2];$("bf2").value=""};
+$("ideas").onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=IDEAS[+b.dataset.i];$("bw").value=x[0];$("br").value=x[1];BF.forEach((id,i)=>$(id).value=x[i+2]||"")};
+$("fillB").onclick=()=>{const have=new Set([$("br").value,...BF.map(i=>$(i).value)].map(x=>x.trim().toLowerCase()).filter(Boolean));const pool=shuf([...FAKES,...SILLY]).filter(x=>!have.has(x.toLowerCase()));BF.forEach(id=>{if(!$(id).value.trim()&&pool.length)$(id).value=pool.shift()})};
 const flash=(id,t)=>{$(id).textContent=t;setTimeout(()=>{if($(id).textContent===t)$(id).textContent=""},4000)};
 $("sendB").onclick=async()=>{const w=$("bw").value.trim(),m=$("br").value.trim();if(!w||!m)return flash("msgB","Add the word and its real meaning.");
- const f=[$("bf1").value.trim(),$("bf2").value.trim()].filter(Boolean);const id=newId();
- try{await put("rounds/"+id,{g:"b",w,m,f,t:Date.now()});["bw","br","bf1","bf2"].forEach(i=>$(i).value="");flash("msgB","Sent! He'll see it next time he opens.");refresh()}catch(e){flash("msgB","Couldn't send. Try again.")}};
+ const f=[...new Set(BF.map(i=>$(i).value.trim()).filter(x=>x&&norm(x)!==norm(m)))];const id=newId();
+ try{await put("rounds/"+id,{g:"b",w,m,f,t:Date.now()});["bw","br",...BF].forEach(i=>$(i).value="");flash("msgB","Sent! He'll see it next time he opens.");refresh()}catch(e){flash("msgB","Couldn't send. Try again.")}};
 let strokes=[],cur=null,pen=0,size=1;
 $("pens").innerHTML=PENS.map((c,i)=>`<button class="pen" data-p="${i}" style="background:${c}" aria-label="${PEN_NAMES[i]}" aria-pressed="${i===0}"></button>`).join("");
 $("sizes").innerHTML=SIZES.map((s,i)=>`<button class="sz" data-z="${i}" aria-label="${["Thin","Medium","Thick"][i]} brush" aria-pressed="${i===1}"><i style="width:${[6,11,20][i]}px;height:${[6,11,20][i]}px"></i></button>`).join("");
@@ -425,7 +431,7 @@ $("herList").onclick=async e=>{const b=e.target.closest("[data-del]");if(!b)retu
 
 /* ===== HIM ===== */
 let queue=[],curRound=null;
-function optsFor(r){if(r.g==="b"){const real=r.m;let f=(r.f||[]).slice();if(f.length<2)f.push(shuf(SILLY)[0]);if(f.length<2)f.push(shuf(SILLY)[1]);return shuf([real,...f.slice(0,2)]).map(t=>({t,ok:t===real}))}
+function optsFor(r){if(r.g==="b"){const real=r.m;let f=(r.f||[]).slice(0,4);const extra=shuf(SILLY).filter(x=>!f.includes(x));while(f.length<2)f.push(extra.shift());return shuf([real,...f]).map(t=>({t,ok:t===real}))}
  const mine=[...new Set((r.f||[]).filter(x=>norm(x)!==norm(r.w)))].slice(0,3);const used=new Set([norm(r.w),...mine.map(norm)]);
  const pool=shuf(BANK.filter(x=>!used.has(norm(x[0])))).slice(0,3-mine.length).map(x=>x[0]);return shuf([{t:r.w,ok:true},...[...mine,...pool].map(t=>({t,ok:false}))])}
 function renderHim(){queue=Object.entries(DATA.rounds).filter(([id])=>!DATA.plays[id]).sort((a,b)=>a[1].t-b[1].t);
